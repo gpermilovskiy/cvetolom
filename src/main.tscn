@@ -1,0 +1,205 @@
+[gd_scene format=3 uid="uid://d1sktnvydleim"]
+
+[ext_resource type="Script" uid="uid://bsl0y71jrthdp" path="res://src/main.gd" id="1_fyndt"]
+[ext_resource type="Script" uid="uid://x7lydt7seqih" path="res://src/core/sfx.gd" id="2_kf8lf"]
+[ext_resource type="PackedScene" uid="uid://dpge83ko0y1cs" path="res://src/combat/mannequin.tscn" id="2_kmhfv"]
+[ext_resource type="Script" uid="uid://cjbkpcyfdeqry" path="res://src/combat/shot_fx.gd" id="3_mgm53"]
+[ext_resource type="PackedScene" uid="uid://deh8qysnr0pse" path="res://src/player/player.tscn" id="3_rlaii"]
+[ext_resource type="Shader" uid="uid://drupg245u1vln" path="res://src/ui/post_fx.gdshader" id="5_kf8lf"]
+[ext_resource type="Script" uid="uid://mediot5ix3py" path="res://src/combat/dummy_target.gd" id="5_mgm53"]
+[ext_resource type="Script" uid="uid://roh5mqrvsq1v" path="res://src/ui/weapon_panel.gd" id="7_kf8lf"]
+[ext_resource type="Script" uid="uid://dvvdtfilwqm0x" path="res://src/player/player.gd" id="7_uewes"]
+
+[sub_resource type="Environment" id="Environment_kqbth"]
+background_mode = 1
+background_color = Color(0.050980393, 0.043137256, 0.03137255, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.101960786, 0.08235294, 0.07058824, 1)
+ambient_light_energy = 0.1
+fog_enabled = true
+fog_light_color = Color(0.14117648, 0.101960786, 0.07058824, 1)
+fog_density = 0.06
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_srxbw"]
+albedo_color = Color(0.43137255, 0.2901961, 0.16470589, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d3u4l"]
+shader = ExtResource("5_kf8lf")
+shader_parameter/color_steps = 16.0
+shader_parameter/dither_amount = 0.6
+shader_parameter/vignette_strength = 0.45
+shader_parameter/grain_amount = 0.05
+
+[node name="Main" type="Node" unique_id=840539878]
+script = ExtResource("1_fyndt")
+
+[node name="Sfx" type="Node" parent="." unique_id=1037152540]
+script = ExtResource("2_kf8lf")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1071844669]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+stretch_shrink = 2
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=643870862]
+own_world_3d = true
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=351706928]
+
+[node name="ShotFx" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=1209809574]
+script = ExtResource("3_mgm53")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World" unique_id=862793711]
+environment = SubResource("Environment_kqbth")
+
+[node name="Lamp" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World" unique_id=395028462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+light_color = Color(1, 0.7019608, 0.41960785, 1)
+light_energy = 2.0
+omni_range = 6.0
+
+[node name="Floor" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=868908476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+use_collision = true
+size = Vector3(12, 0.5, 12)
+material = SubResource("StandardMaterial3D_srxbw")
+
+[node name="Ceiling" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=878033374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
+use_collision = true
+size = Vector3(12, 0.5, 12)
+material = SubResource("StandardMaterial3D_srxbw")
+
+[node name="WallN" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=680771193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -6)
+use_collision = true
+size = Vector3(12, 3.5, 0.5)
+material = SubResource("StandardMaterial3D_srxbw")
+
+[node name="WallS" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=736966556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 6)
+use_collision = true
+size = Vector3(12, 3.5, 0.5)
+material = SubResource("StandardMaterial3D_srxbw")
+
+[node name="WallW" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=548936324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, 0)
+use_collision = true
+size = Vector3(0.5, 3.5, 12)
+material = SubResource("StandardMaterial3D_srxbw")
+
+[node name="WallE" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=1167165235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 0)
+use_collision = true
+size = Vector3(0.5, 3.5, 12)
+material = SubResource("StandardMaterial3D_srxbw")
+
+[node name="Mannequin" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=2032876370 instance=ExtResource("2_kmhfv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+script = ExtResource("5_mgm53")
+
+[node name="Player" type="CharacterBody3D" parent="SubViewportContainer/SubViewport/World" unique_id=407411651 instance=ExtResource("3_rlaii")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+collision_layer = 8
+collision_mask = 3
+script = ExtResource("7_uewes")
+
+[node name="PostFX" type="CanvasLayer" parent="SubViewportContainer/SubViewport" unique_id=816921240]
+
+[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/PostFX" unique_id=561715199]
+material = SubResource("ShaderMaterial_d3u4l")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=733631399]
+layer = 10
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=1428187021]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = -16.0
+text = "29"
+
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=1524311746]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -40.0
+offset_right = 260.0
+offset_bottom = -16.0
+text = "F фонарь · Tab сборка · M звук · F9 заново"
+horizontal_alignment = 1
+
+[node name="DamageLog" type="Label" parent="HUD" unique_id=535641690]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 48.0
+
+[node name="AmmoLabel" type="Label" parent="HUD" unique_id=1072780328]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -40.0
+offset_right = -16.0
+offset_bottom = -16.0
+horizontal_alignment = 2
+
+[node name="WeaponLabel" type="Label" parent="HUD" unique_id=1188622571]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 40.0
+horizontal_alignment = 2
+
+[node name="ScrapLabel" type="Label" parent="HUD" unique_id=1488278216]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 44.0
+offset_right = -16.0
+offset_bottom = 68.0
+horizontal_alignment = 2
+
+[node name="ToastLabel" type="Label" parent="HUD" unique_id=175163320]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 64.0
+offset_right = 200.0
+offset_bottom = 96.0
+horizontal_alignment = 1
+
+[node name="MuteButton" type="Button" parent="HUD" unique_id=1929200338]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 12.0
+offset_right = 90.0
+offset_bottom = 40.0
+
+[node name="WeaponPanel" type="Control" parent="HUD" unique_id=739975614]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("7_kf8lf")

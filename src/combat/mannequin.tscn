@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://dpge83ko0y1cs"]
+
+[ext_resource type="Script" uid="uid://mediot5ix3py" path="res://src/combat/dummy_target.gd" id="1_kc4v2"]
+[ext_resource type="Script" uid="uid://01avio1d6ebs" path="res://src/combat/weak_zone.gd" id="1_w2n55"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kc4v2"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b3bfc"]
+albedo_color = Color(0.16470589, 0.14901961, 0.13333334, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_jnt8e"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_dj21g"]
+radius = 0.18
+
+[sub_resource type="SphereMesh" id="SphereMesh_4gqfq"]
+radius = 0.12
+height = 0.24
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_xckrd"]
+radius = 0.18
+
+[sub_resource type="SphereMesh" id="SphereMesh_8rnth"]
+radius = 0.12
+height = 0.24
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_tajvt"]
+radius = 0.18
+
+[sub_resource type="SphereMesh" id="SphereMesh_7kqf4"]
+radius = 0.12
+height = 0.24
+
+[node name="Mannequin" type="Node3D" unique_id=2032876370]
+script = ExtResource("1_kc4v2")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1418481721]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body" unique_id=1486822153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_kc4v2")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Body" unique_id=2045811855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = SubResource("StandardMaterial3D_b3bfc")
+mesh = SubResource("CapsuleMesh_jnt8e")
+
+[node name="ZoneHead" type="Area3D" parent="." unique_id=1419109314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_w2n55")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ZoneHead" unique_id=1545430402]
+shape = SubResource("SphereShape3D_dj21g")
+
+[node name="Indicator" type="MeshInstance3D" parent="ZoneHead" unique_id=1546388042]
+mesh = SubResource("SphereMesh_4gqfq")
+
+[node name="ZoneCore" type="Area3D" parent="." unique_id=2017875206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.42)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_w2n55")
+color_id = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ZoneCore" unique_id=1661601542]
+shape = SubResource("SphereShape3D_xckrd")
+
+[node name="Indicator" type="MeshInstance3D" parent="ZoneCore" unique_id=106238095]
+mesh = SubResource("SphereMesh_8rnth")
+
+[node name="ZoneBelly" type="Area3D" parent="." unique_id=931564829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.42)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_w2n55")
+color_id = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ZoneBelly" unique_id=1576657769]
+shape = SubResource("SphereShape3D_tajvt")
+
+[node name="Indicator" type="MeshInstance3D" parent="ZoneBelly" unique_id=1069824861]
+mesh = SubResource("SphereMesh_7kqf4")

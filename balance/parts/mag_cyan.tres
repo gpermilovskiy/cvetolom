@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://cw0wf0ebqo6vk"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_m4ex1"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_r4cwb"]
+
+[resource]
+script = ExtResource("2_r4cwb")
+slot = 3
+part_name = "Ампула стужи"
+color = 1
+mag_size = 8
+reload_s = 2.0

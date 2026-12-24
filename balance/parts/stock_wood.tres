@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://d0te3vvqsh72u"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_m6kaa"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_tv0gw"]
+
+[resource]
+script = ExtResource("2_tv0gw")
+slot = 4
+part_name = "Доска"
+scrap_value = 4
+stability = 1.0

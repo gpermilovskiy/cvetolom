@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://da282s5bggf2l"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_m0hga"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_bixkl"]
+
+[resource]
+script = ExtResource("2_bixkl")
+slot = 2
+part_name = "Спуск"
+scrap_value = 6

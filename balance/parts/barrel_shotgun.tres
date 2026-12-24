@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://d1qv5v33y0tb8"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_awgul"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_417r6"]
+
+[resource]
+script = ExtResource("2_417r6")
+slot = 0
+part_name = "Крушитель"
+scrap_value = 8
+barrel_mult = 2.5
+barrel_kind = 0
+pellets = 6
+spread_deg = 6.0
+range_m = 12.0

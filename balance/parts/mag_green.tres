@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://h5f6r0tx65rm"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_osy0d"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_clbpt"]
+
+[resource]
+script = ExtResource("2_clbpt")
+slot = 3
+part_name = "Ампула гнили"
+color = 2
+mag_size = 8
+reload_s = 2.0

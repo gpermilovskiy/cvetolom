@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://c701gw33e3vhp"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_rc434"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_t1a35"]
+
+[resource]
+script = ExtResource("2_t1a35")
+slot = 0
+part_name = "Нарезной"
+scrap_value = 8
+barrel_mult = 1.0
+spread_deg = 1.2

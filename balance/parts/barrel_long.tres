@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://c7sqf6ck570lc"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_yrkrs"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_xkha1"]
+
+[sub_resource type="Resource" id="Resource_jebew"]
+script = ExtResource("1_yrkrs")
+value = 0.15
+label_ru = "+15% урона"
+
+[resource]
+script = ExtResource("2_xkha1")
+slot = 0
+part_name = "Длинный"
+tier = 1
+scrap_value = 12
+barrel_mult = 1.8
+barrel_kind = 2
+spread_deg = 0.4
+range_m = 70.0
+affixes = Array[ExtResource("1_yrkrs")]([SubResource("Resource_jebew")])

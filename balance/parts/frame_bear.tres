@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://ccgx4dy7mhhr0"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_y2xuk"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_bf5ai"]
+
+[resource]
+script = ExtResource("2_bf5ai")
+part_name = "Медведь"
+scrap_value = 10
+damage_base = 40.0
+rof_base = 120.0

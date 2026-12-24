@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://d7uokvhm0q44"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_4ouqv"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_tfykc"]
+
+[sub_resource type="Resource" id="Resource_ckw3s"]
+script = ExtResource("1_4ouqv")
+stat = 3
+value = 4.0
+label_ru = "+4 патрона"
+
+[sub_resource type="Resource" id="Resource_n2k81"]
+script = ExtResource("1_4ouqv")
+stat = 5
+value = 0.25
+label_ru = "+25% крит"
+
+[resource]
+script = ExtResource("2_tfykc")
+slot = 3
+part_name = "Стужа объёмная"
+tier = 2
+scrap_value = 11
+color = 1
+mag_size = 12
+reload_s = 2.4
+affixes = Array[ExtResource("1_4ouqv")]([SubResource("Resource_ckw3s"), SubResource("Resource_n2k81")])
