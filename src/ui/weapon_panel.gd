@@ -1,5 +1,6 @@
 class_name WeaponPanel
 extends Control
+## Панель сборки на ходу. Читает только вычисленные статы WeaponAssembler.
 
 signal equip_requested(part: WeaponPartDef)
 signal dismantle_requested(part: WeaponPartDef)
@@ -56,8 +57,11 @@ func refresh(scrap: int) -> void:
 		c.free()
 	var s := WeaponAssembler.assemble(_equipped)
 	if s != null:
-		_stats.text = "%s · %s\nУрон %.0f x%d | Темп %.0f | Маг %d | Перез %.1f с\nРазброс %.1f° | Цвет %s | Лом %d" % [
-			s.weapon_name, s.archetype, s.damage, s.pellets, s.rof, s.mag,
+		var dmg_text := "Урон %.0f" % s.damage
+		if s.pellets > 1:
+			dmg_text += " (%.0f×%d)" % [s.damage_pellet, s.pellets]
+		_stats.text = "%s · %s\n%s | Темп %.0f | Маг %d | Перез %.1f с\nРазброс %.1f° | Цвет %s | Лом %d" % [
+			s.weapon_name, s.archetype, dmg_text, s.rof, s.mag,
 			s.reload, s.spread, String(Palette.GAME_SHAPES[s.color]), scrap]
 	var slots: Array[int] = [
 		WeaponPartDef.Slot.BARREL, WeaponPartDef.Slot.FRAME, WeaponPartDef.Slot.GRIP,

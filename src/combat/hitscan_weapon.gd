@@ -1,5 +1,7 @@
 class_name HitscanWeapon
 extends Node3D
+## Хитскан-оружие. Урон за выстрел делится на дробины; каждая дробина
+## накапливается в свою цель, поэтому дробовик бьёт по нескольким врагам сразу.
 
 signal hit_dealt(damage: float, is_crit: bool, point: Vector3)
 signal shot_fired(point: Vector3, crit: bool, pellets: int)
@@ -7,10 +9,16 @@ signal dry_fired
 signal ammo_changed(ammo: int, mag: int)
 signal weapon_changed(stats: WeaponAssembler.Stats)
 
+## Накопитель урона по одной цели за выстрел.
+class HitGroup extends RefCounted:
+	var host: Node
+	var damage: float = 0.0
+	var crit: bool = false
+
 @onready var ray: RayCast3D = $RayCast3D
 @onready var muzzle: OmniLight3D = $MuzzleLight
 
-var stats: WeaponAssembler.Stats
+var stats: WeaponAssembler.Stats = null
 var ammo: int = 0
 var reloading: float = 0.0
 var cool: float = 0.0
@@ -21,10 +29,15 @@ func _ready() -> void:
 	_rng.randomize()
 
 func equip(parts: Dictionary) -> void:
-	stats = WeaponAssembler.assemble(parts)
-	if stats == null:
+	var s := WeaponAssembler.assemble(parts)
+	if s == null:
 		return
-	ammo = stats.mag
+	# Свап не дозаряжает: патроны переносятся и обрезаются новым размером магазина.
+	if stats == null:
+		ammo = s.mag
+	else:
+		ammo = mini(ammo, s.mag)
+	stats = s
 	reloading = 0.0
 	cool = 0.0
 	weapon_changed.emit(stats)
@@ -60,13 +73,12 @@ func fire() -> void:
 	ammo -= 1
 	cool = 60.0 / stats.rof
 	ammo_changed.emit(ammo, stats.mag)
-	muzzle.light_energy = 4.0
-	var tw := create_tween()
-	tw.tween_property(muzzle, "light_energy", 0.0, 0.07)
+	_flash()
+	var groups: Array[HitGroup] = []
 	var total := 0.0
 	var any_crit := false
-	var hit_point := ray.global_position - ray.global_transform.basis.z * stats.range_m
-	var last_collider: Object = null
+	var hit_point := _ray_end()
+	var best_dist := INF
 	var spread_tan := tan(deg_to_rad(stats.spread)) * stats.range_m
 	for i in stats.pellets:
 		ray.target_position = Vector3(
@@ -76,17 +88,52 @@ func fire() -> void:
 		ray.force_raycast_update()
 		if not ray.is_colliding():
 			continue
-		last_collider = ray.get_collider()
-		var zone := last_collider as WeakZone
+		var point := ray.get_collision_point()
+		var dist := ray.global_position.distance_to(point)
+		if dist < best_dist:
+			best_dist = dist
+			hit_point = point
+		var collider: Object = ray.get_collider()
+		var host := _damage_host(collider)
+		if host == null:
+			continue
+		var zone := collider as WeakZone
 		var color_match := zone != null and zone.color_id == stats.color
-		total += CombatMath.damage(stats.damage, zone != null, color_match, stats.crit_mult)
-		any_crit = any_crit or (zone != null and color_match)
-		hit_point = ray.get_collision_point()
+		var dmg := CombatMath.damage(stats.damage_pellet, zone != null, color_match, stats.crit_mult)
+		var group := _group_for(groups, host)
+		if group == null:
+			group = HitGroup.new()
+			group.host = host
+			groups.append(group)
+		group.damage += dmg
+		group.crit = group.crit or color_match
+		total += dmg
+		any_crit = any_crit or color_match
 	shot_fired.emit(hit_point, any_crit, stats.pellets)
-	if total > 0.0:
-		var target: Node = last_collider as Node
-		while target != null and not target.has_method("take_damage"):
-			target = target.get_parent()
-		if target != null:
-			target.call("take_damage", total, any_crit)
-		hit_dealt.emit(total, any_crit, hit_point)
+	if total <= 0.0:
+		return
+	for group in groups:
+		group.host.call("take_damage", group.damage, group.crit)
+	hit_dealt.emit(total, any_crit, hit_point)
+
+func _flash() -> void:
+	muzzle.light_energy = 4.0
+	var tw := create_tween()
+	tw.tween_property(muzzle, "light_energy", 0.0, 0.07)
+
+func _ray_end() -> Vector3:
+	return ray.global_position - ray.global_transform.basis.z * stats.range_m
+
+func _damage_host(collider: Object) -> Node:
+	var node := collider as Node
+	while node != null:
+		if node.has_method("take_damage"):
+			return node
+		node = node.get_parent()
+	return null
+
+func _group_for(groups: Array[HitGroup], host: Node) -> HitGroup:
+	for group in groups:
+		if group.host == host:
+			return group
+	return null

@@ -1,8 +1,11 @@
 class_name WeaponAssembler
 extends RefCounted
+## Единственный источник истины по статам оружия (GDD §3.3).
+## damage — урон ЗА ВЫСТРЕЛ целиком (все дробины), damage_pellet — на одну дробину.
 
 class Stats extends RefCounted:
 	var damage: float = 0.0
+	var damage_pellet: float = 0.0
 	var pellets: int = 1
 	var rof: float = 120.0
 	var mag: int = 1
@@ -49,7 +52,8 @@ static func assemble(parts: Dictionary) -> Stats:
 				AffixDef.Stat.RELOAD_PCT: rel_pct += a.value
 				AffixDef.Stat.CRIT_PCT: crit_pct += a.value
 	s.damage = frame.damage_base * (1.0 + barrel.barrel_mult) * (1.0 + dmg_pct)
-	s.pellets = barrel.pellets + int(floor(pel_pct / 100.0))
+	s.pellets = maxi(1, barrel.pellets + int(floor(pel_pct / 100.0)))
+	s.damage_pellet = s.damage / float(s.pellets)
 	s.rof = frame.rof_base * (1.0 + rof_pct)
 	s.mag = mag.mag_size + int(mag_add)
 	s.reload = mag.reload_s * (1.0 + rel_pct)

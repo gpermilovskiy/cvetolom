@@ -1,0 +1,26 @@
+name: GUT
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gut:
+    name: GUT · Godot 4.7.2 headless
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Run GUT
+        run: godot --headless -d -s --path "$PWD" addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit

@@ -1,0 +1,956 @@
+From 73e282e8cb8ea606543c7362ea32b430c3c19218 Mon Sep 17 00:00:00 2001
+From: Qwen <qwen@arena.local>
+Date: Thu, 24 Dec 2026 11:48:41 +0000
+Subject: [PATCH] =?UTF-8?q?M2.0:=20=D1=81=D0=B0=D0=BD=D0=B8=D1=82=D0=B0?=
+ =?UTF-8?q?=D1=80=D0=B8=D1=8F=20=E2=80=94=20=D1=83=D1=80=D0=BE=D0=BD=20?=
+ =?UTF-8?q?=D0=B7=D0=B0=20=D0=B2=D1=8B=D1=81=D1=82=D1=80=D0=B5=D0=BB,=20?=
+ =?UTF-8?q?=D1=81=D0=B2=D0=B0=D0=BF=20=D0=B1=D0=B5=D0=B7=20=D0=B4=D0=BE?=
+ =?UTF-8?q?=D0=B7=D0=B0=D1=80=D1=8F=D0=B4=D0=BA=D0=B8,=20=D0=B4=D1=80?=
+ =?UTF-8?q?=D0=BE=D0=B1=D1=8C=20=D0=BF=D0=BE=20=D0=BD=D0=B5=D1=81=D0=BA?=
+ =?UTF-8?q?=D0=BE=D0=BB=D1=8C=D0=BA=D0=B8=D0=BC=20=D1=86=D0=B5=D0=BB=D1=8F?=
+ =?UTF-8?q?=D0=BC?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- WeaponAssembler: damage = за выстрел, damage_pellet = damage/pellets, pellets >= 1
+- HitscanWeapon: патроны переносятся при свапе (min(old, new mag)), перезарядка сбрасывается
+- fire(): урон копится по каждой цели отдельно (дробовик бьёт по толпе), hit_dealt один на выстрел
+- GameDirector: hit/crit SFX и хитстоп только по факту попадания
+- ShotFx: пулы 32 трейсера + 16 искр, общие меши/материалы
+- Тесты: 17/17 (13 assembler/ammo + 4 CombatMath), перенос в tests/
+- CI: .github/workflows/gut.yml + .gutconfig.json (Godot 4.7.2 headless)
+- tools/balance_sim.py v0.2: проверка разброса DPS (exit 1 при >5x)
+- docs: M2_PLAN.md, QA.md M2.0, STAGES.md M2 split; теги m0/m1
+---
+ .github/workflows/gut.yml                 |  26 ++++
+ .gutconfig.json                           |   9 ++
+ README.md                                 |  22 ++-
+ STAGES.md                                 |  22 +--
+ docs/M2_PLAN.md                           |  97 ++++++++++++
+ docs/QA.md                                |  18 ++-
+ src/combat/hitscan_weapon.gd              |  89 ++++++++---
+ src/combat/shot_fx.gd                     | 126 ++++++++++-----
+ src/core/game_director.gd                 |  12 +-
+ src/core/weapon_assembler.gd              |   8 +-
+ src/ui/weapon_panel.gd                    |   8 +-
+ {tools => tests}/test_weapon_assembler.gd |  56 ++++++-
+ tests/test_weapon_assembler.gd.uid        |   1 +
+ tools/balance_sim.py                      | 181 ++++++++++++++++++++++
+ tools/test_weapon_assembler.gd.uid        |   1 -
+ 15 files changed, 583 insertions(+), 93 deletions(-)
+ create mode 100644 .github/workflows/gut.yml
+ create mode 100644 .gutconfig.json
+ create mode 100644 docs/M2_PLAN.md
+ rename {tools => tests}/test_weapon_assembler.gd (60%)
+ create mode 100644 tests/test_weapon_assembler.gd.uid
+ create mode 100644 tools/balance_sim.py
+ delete mode 100644 tools/test_weapon_assembler.gd.uid
+
+diff --git a/.github/workflows/gut.yml b/.github/workflows/gut.yml
+new file mode 100644
+index 0000000..1a9a0fc
+--- /dev/null
++++ b/.github/workflows/gut.yml
+@@ -0,0 +1,26 @@
++name: GUT
++
++on:
++  push:
++    branches: [main]
++  pull_request:
++
++jobs:
++  gut:
++    name: GUT · Godot 4.7.2 headless
++    runs-on: ubuntu-latest
++    timeout-minutes: 20
++    steps:
++      - uses: actions/checkout@v4
++
++      - uses: chickensoft-games/setup-godot@v2
++        with:
++          version: 4.7.2
++          use-dotnet: false
++          include-templates: false
++
++      - name: Import project
++        run: godot --headless --path . --import
++
++      - name: Run GUT
++        run: godot --headless -d -s --path "$PWD" addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit
+diff --git a/.gutconfig.json b/.gutconfig.json
+new file mode 100644
+index 0000000..005e9a5
+--- /dev/null
++++ b/.gutconfig.json
+@@ -0,0 +1,9 @@
++{
++  "dirs": ["res://tests"],
++  "include_subdirs": true,
++  "prefix": "test_",
++  "suffix": ".gd",
++  "should_exit": true,
++  "should_exit_on_success": false,
++  "log_level": 1
++}
+diff --git a/README.md b/README.md
+index 84d1cf9..8d946c9 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,23 @@
+ # ЦВЕТОЛОМ
+ FPS лутер-шутер-рогалик: модульное оружие на ходу + цветовые уязвимости.
+ Godot 4.7.x (Forward+), low-poly постсоветский хоррор, RU, PC + Steam Deck.
+-Запуск: открыть project.godot в Godot, выполнить tools/setup_input.gd (File > Run), F5.
+-Документы: docs/GDD.md, docs/ART_BIBLE.md, docs/QA.md, docs/ASSETS_LICENSES.md.
++
++## Запуск
++1. Открыть `project.godot` в Godot 4.7.x.
++2. File > Run: `tools/setup_input.gd`, затем `tools/setup_project.gd` (один раз).
++3. F5.
++
++## Тесты (GUT)
++В редакторе — панель GUT. Headless:
++```
++godot --headless -d -s --path "$PWD" addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit
++```
++CI: `.github/workflows/gut.yml` (Godot 4.7.2, GUT на каждый push/PR).
++
++## Баланс
++```
++python3 tools/balance_sim.py
++```
++DPS-таблица 240 сборок, CSV в `build/balance.csv`; выход 1, если разброс DPS > 5×.
++
++Документы: `GDD.md`, `docs/M2_PLAN.md`, `docs/QA.md`, `docs/ART_BIBLE.md`, `docs/ASSETS_LICENSES.md`, `AGENT_RULES.md`.
+diff --git a/STAGES.md b/STAGES.md
+index 247c0ea..3f982d4 100644
+--- a/STAGES.md
++++ b/STAGES.md
+@@ -13,20 +13,14 @@
+ Приёмка: панель блокирует стрельбу и движение; свап возвращает старую деталь; трассер/вспышка/искры/отдача/звук; крит-хитстоп; mute глушит всё; F9 перезапуск; 0 красных строк.
+ Гейт: игрок осознанно собирает оружие под цвет зоны без объяснений.
+ 
+-## M2 «Забег» — СТАТУС: СЛЕДУЮЩИЙ, ~4 нед
+-Цель: процедурный уровень и полный цикл забега.
+-Задачи:
+-1. Генератор графа комнат (критический путь + петли), seed-стримы, тест детерминизма (same seed → same hash).
+-2. 12 ручных шаблонов комнат greybox → арт-проход по арт-библии; Marker3D-сокеты дверей.
+-3. Директор спавна B(N)=8+3N; скейлинг HP/урона/элит/тира лута.
+-4. NavigationRegion3D per-room, бейк при генерации; первые 2 врага с NavigationAgent3D (Ползун, Крикун).
+-5. Цикл: хаб → этаж → смерть/победа → хаб; сейв ConfigFile+save_version+миграции; тест round-trip.
+-6. Мета-заглушка: чертежи за достижения, 3 анлока.
+-7. Слой «Изнанка»: свап Environment/tint/тумана на каждом 3-м этаже и элитных комнатах.
+-8. Торговец: реролл аффикса / покупка за лом.
+-9. Геймпад-проход всех меню; телеметрия CSV.
+-Приёмка: забег 15–25 мин; сложность растёт; смерть возвращает в хаб без потерь меты; 3 забега подряд интересны (плейтест-вопрос); детерминизм-тест зелёный.
+-Риски: скучные коридоры → ручные шаблоны+петли; перф бейка导航 → асинхронный бейк, лимит комнат.
++## M2 «Забег» — СТАТУС: В РАБОТЕ (M2.0 в поставке), план: docs/M2_PLAN.md
++Решение 2026-12-24: M2 режется на 4 играбельные поставки; исходные 9 задач M2 распределены по ним.
++- M2.0 «Санитария»: D1 свап-дозарядка, D2 урон за выстрел, D3 дробь по нескольким целям, пулинг VFX, CI, теги m0/m1, симулятор. Приёмка: GUT 17/17, разброс DPS ≤5×.
++- M2.1 «Комната-арена»: HP игрока и смерть, Ползун/Крикун на NavigationAgent3D, greybox 20×20, директор волн B=8+3N. Приёмка: TTK трэша 0.5–1.0 с, комната 60–90 с.
++- M2.2 «Этаж»: 4 шаблона комнат, граф + детерминизм-тест, двери, скейлинг ×1.18^N, Изнанка, телеметрия CSV. Приёмка: этаж 3–4 мин, тест зелёный.
++- M2.3 «Забег и хаб»: хаб-лифт, death→hub, сейв с save_version, 3 анлока, торговец, геймпад-проход. Приёмка: забег 15–25 мин, тег m2.
++Приёмка M2 целиком: забег 15–25 мин; сложность растёт; смерть возвращает в хаб без потерь меты; 3 забега подряд интересны (плейтест-вопрос); детерминизм-тест зелёный.
++Риски: скучные коридоры → ручные шаблоны+петли; перф бейка навигации → асинхронный бейк, лимит 6 комнат.
+ 
+ ## M3 «Альфа» — ~3 нед
+ Цель: играбельный хоррор-цикл наружу.
+diff --git a/docs/M2_PLAN.md b/docs/M2_PLAN.md
+new file mode 100644
+index 0000000..8208cd4
+--- /dev/null
++++ b/docs/M2_PLAN.md
+@@ -0,0 +1,97 @@
++# ЦВЕТОЛОМ — M2 «Забег», план поставки (M2.0–M2.3)
++
++Статус: утверждён 2026-12-24 («Поехали»); M2.0 — в поставке. Основание: AGENT_RULES v1.0, STAGES.md M2, GDD v1.0.
++База: коммит `86b0e68` (M0+M1); теги m0/m1 проставлены в поставке M2.0.
++
++## 1. Факт по коду (проверено по исходникам, не по памяти)
++
++Есть: 1283 строк GDScript без addons; 14 деталей .tres; 6 архетипов; 11 GUT-тестов (4 CombatMath + 7 WeaponAssembler); панель сборки; VFX/SFX; рестарт F9.
++Нет ни одного узла пути «забег»: HP игрока, враги, смерть, комнаты, навигация, двери, сейв, хаб, телеметрия. HUD `HealthLabel` = статичная строка «29» (main.tscn:130).
++Три дефекта блокируют M2 и чинятся первыми:
++
++| # | Дефект | Файл:строка | Эффект |
++|---|---|---|---|
++| D1 | `equip()` восстанавливает магазин до полного при любой смене детали | src/combat/hitscan_weapon.gd:23–27 | бесконечные патроны через slow-mo-меню |
++| D2 | урон умножается на число дробин: `damage` — за дробину, а не за выстрел | src/combat/hitscan_weapon.gd:82 + src/core/weapon_assembler.gd:51 | дробовик 840 урона за выстрел против 80 у винтовки; разброс DPS 27.9× |
++| D3 | в цель попадает только `last_collider`; дробь по двум врагам бьёт одного | src/combat/hitscan_weapon.gd:69–90 | дробовик не работает по толпе — а это его роль |
++
++Симулятор (tools/balance_sim.py, 240 сборок): медиана 346 DPS; текущий разброс max/min = 27.9×, после фикса D2 = 4.6×; TTK трэша 0.5–1.0 с требует HP 173–346 при медианном DPS.
++
++## 2. Решение
++
++M2 режется на 4 поставки. Каждая — играбельный срез, каждая с числовой приёмкой. Порядок жёсткий: сначала санитария и математика, потом враг, потом этаж, потом забег.
++
++### M2.0 «Санитария» — ~2–3 дня
++Цель: цифры перестают врать, эксплойтов нет, регресс ловится автоматически.
++1. D2: `WeaponAssembler.Stats.damage` = урон за выстрел целиком, новое поле `damage_pellet = damage / pellets`; HitscanWeapon бьёт `damage_pellet`; панель показывает «140 (23×6)». GUT-тест на сумму.
++2. D1: при свапе `ammo = min(ammo, new_mag)`, без бесплатной дозарядки. GUT-тест.
++3. D3: суммировать урон по каждому коллайдеру в `fire()`, отдельный хит-евент на цель.
++4. SFX: «hit» только при попадании; промах — только «shot». Tracer до точки попадания либо до range.
++5. Пулинг ShotFx: 32 трейсера + 16 искр переиспользуются (перф-долг до волн врагов).
++6. CI: `.github/workflows/gut.yml` + `.gutconfig.json` — headless Godot 4.7 + GUT на каждый push.
++7. Теги `m0`, `m1` на текущие коммиты (правило §10 нарушено — исправляем).
++8. `tools/balance_sim.py` v0.2 в репо с проверкой разброса DPS (exit 1 при >5×); отчёт `build/balance.csv` (build/ в .gitignore).
++
++Приёмка: GUT 17/17; симулятор exit 0 (разброс DPS 4.6× ≤5×); в панели урон за выстрел = сумма по дробинам; тесты «свап не дозаряжает» и «дробь делит урон» зелёные; 0 красных строк.
++
++### M2.1 «Комната-арена» — ~1–1.5 нед
++Цель: первый настоящий бой с угрозой смерти.
++1. HP игрока 100, приём урона, смерть → экран смерти → рестарт забега; HUD-HP вместо «29»; вспышка урона без стробоскопа.
++2. `src/combat/enemy.gd` (база: HP, зоны, hurt, death, лут) + `enemy_crawler.gd` (Ползун: 180 HP, 12 урона, замах 0.4 с, скорость 4.2) + `enemy_screamer.gd` (Крикун: 140 HP, 9 урона, кулдаун 2.5 с, 14 м) — числа калибруются симулятором.
++3. NavigationRegion3D на greybox-комнате 20×20; NavigationAgent3D у врагов; спавн-точки Marker3D.
++4. Директор спавна v0: бюджет B(N)=8+3N, волны по ≤5 единиц, стоимость Ползун 1 / Крикун 2.
++5. Лут: 35% деталь + 2–4 лома с врага; +20 HP за зачистку комнаты.
++6. HUD: волна, счётчик врагов.
++
++Приёмка: TTK трэша 0.5–1.0 с (лог симулятора + телеметрия); комната 1 проходится за 60–90 с; игрок умирает за ~8–10 пропущенных ударов; 0 ошибок; 60 FPS.
++
++### M2.2 «Этаж» — ~1.5–2 нед
++Цель: процедурный этаж и рост сложности.
++1. 4 шаблона комнат (arena / corridor / elite / service) + Marker3D-сокеты дверей; сборка `tools/build_rooms.gd`.
++2. Генератор графа: критический путь 4–6 комнат + 0–2 петли; отдельные seed-стримы (layout / loot / spawn); тест «same seed → same hash».
++3. Двери: закрыты до зачистки, открываются, выбор из 1–2.
++4. Скейлинг: HP ×1.18^(N−1), урон ×1.10^(N−1), элиты min(0.05·N, 0.35), тир лута по N.
++5. «Изнанка» на каждом 3-м этаже и в элитных комнатах: свап Environment/tint/тумана.
++6. Телеметрия CSV: выстрелы, попадания по зонам/цветам, TTK, смерти на комнату.
++
++Приёмка: этаж из 5 комнат проходится за 3–4 мин; детерминизм-тест зелёный; 0 ошибок; 60 FPS (Deck ≥45).
++
++### M2.3 «Забег и хаб» — ~1–1.5 нед
++Цель: полный круг «хаб → забег → смерть/победа → хаб».
++1. Хаб-комната (кабина лифта), старт забега, death→hub, сводка забега.
++2. Сейв ConfigFile + `save_version` + миграции; round-trip тест.
++3. Мета-заглушка: чертежи за достижения (этаж 1 / 3 / 5), 3 анлока.
++4. Торговец: реролл аффикса, покупка за лом.
++5. Геймпад-проход всех меню.
++
++Приёмка: забег 15–25 мин; смерть не теряет мету; сейв переживает перезапуск; тест round-trip; 3 забега подряд без ошибок; тег `m2`.
++
++## 3. Баланс-цели (калибруются симулятором, не вкусом)
++
++| Величина | Цель | Обоснование |
++|---|---|---|
++| HP трэша | 180–260 | TTK 0.5–1.0 с при медиане 346 DPS |
++| HP элиты | 1200–1600 | TTK 4–6 с по GDD §5.3 |
++| HP игрока | 100 | ~8–10 ошибок до смерти на этаже 1 |
++| Урон Ползуна / Крикуна | 12 / 9 | соло-Ползун не убивает с 2 ударов, толпа — да |
++| Бюджет волны | 8+3N | GDD §7 |
++
++Правило: числа в .tres/.csv, не в коде (§3); любое изменение — прогон симулятора до коммита (§7).
++
++## 4. Риски поставки
++
++1. Навигация + бейк на комнату — главный кандидат на перф-провал. Митигация: лимит 6 комнат на этаж, асинхронный бейк, замер в M2.2.
++2. Скучные коридоры — 4 шаблона мало; митигация: петли графа с M2.2, +8 шаблонов в M3.
++3. Двойная работа по HUD: HP-виджет сейчас и полноценный UI в M3 — держим виджет в отдельной сцене, чтобы не переписывать.
++4. Десинхрон редактор/агент: все новые сцены — через `tools/build_*.gd`, `.gd` не открытые в редакторе (§4).
++
++## 5. Изменения docs по мере поставок
++
++- STAGES.md: M2 заменяется ссылкой на этот план + статусы M2.0–M2.3.
++- GDD.md §3.3: формула урона фиксируется «за выстрел», панель показывает разбивку.
++- docs/QA.md: чеклист M2 (TTK, смерть, детерминизм, сейв).
++- docs/GDD.md (v0.1) — устаревшая копия; удалить, единственный GDD — корневой (§10).
++
++---
++Порядок запуска: `python3 tools/balance_sim.py` (сейчас), далее поставка M2.0 полными файлами.
++Приёмка плана: цифры §1 воспроизводятся симулятором на коммите `86b0e68`; каждая поставка M2.x заканчивается своей строкой приёмки из §2.
+diff --git a/docs/QA.md b/docs/QA.md
+index efe6bc6..f6b8431 100644
+--- a/docs/QA.md
++++ b/docs/QA.md
+@@ -1,9 +1,21 @@
+-# QA — чеклист приёмки M0
++# QA — чеклисты приёмки
++
++## M0 «Ощущение»
+ 1. 60 FPS; пиксели 640x400 чёткие.
+ 2. Полный проход без мыши (движение/обзор/прыжок/рывок/огонь/фонарь/пауза).
+ 3. Зона опознаётся <=0.3 сек в темноте.
+-4. Урон: тело 25 / зона не тем цветом 37.5 / зона своим цветом 75 + КРИТ.
++4. Урон манекену: тело 25 / зона не тем цветом 37.5 / зона своим цветом 75 + КРИТ.
+ 5. Кириллица в HUD не ломается.
+-6. GUT 4/4.
++6. GUT зелёный.
+ 7. Дизеринг/зерно/виньетка управляются юниформами.
+ 8. Фонарь не роняет FPS ниже 55.
++
++## M2.0 «Санитария» (2026-12-24)
++1. GUT 17/17, 0 провалов (4 CombatMath + 13 WeaponAssembler/ammo).
++2. `python3 tools/balance_sim.py` → exit 0, разброс DPS 4.6× при пределе 5×.
++3. Панель сборки: дробовик — «Урон 140 (23×6)», винтовка — «Урон 80».
++4. Свап детали при 3/8 патронах не дозаряжает: аммо = min(старое, новый маг), перезарядка сбрасывается.
++5. Дробовик по двум целям: в `main.tscn` продублировать Mannequin (Ctrl+D), развести на ~1.5 м, выстрелить дробью — урон получают оба (сцену не сохранять).
++6. Промах: звук shot без hit; попадание: hit/crit по факту.
++7. 0 красных строк в консоли; FPS 60; на Deck-цели ≥45.
++8. CI «GUT» зелёный после push.
+diff --git a/src/combat/hitscan_weapon.gd b/src/combat/hitscan_weapon.gd
+index fc4ee2c..096cb49 100644
+--- a/src/combat/hitscan_weapon.gd
++++ b/src/combat/hitscan_weapon.gd
+@@ -1,5 +1,7 @@
+ class_name HitscanWeapon
+ extends Node3D
++## Хитскан-оружие. Урон за выстрел делится на дробины; каждая дробина
++## накапливается в свою цель, поэтому дробовик бьёт по нескольким врагам сразу.
+ 
+ signal hit_dealt(damage: float, is_crit: bool, point: Vector3)
+ signal shot_fired(point: Vector3, crit: bool, pellets: int)
+@@ -7,10 +9,16 @@ signal dry_fired
+ signal ammo_changed(ammo: int, mag: int)
+ signal weapon_changed(stats: WeaponAssembler.Stats)
+ 
++## Накопитель урона по одной цели за выстрел.
++class HitGroup extends RefCounted:
++	var host: Node
++	var damage: float = 0.0
++	var crit: bool = false
++
+ @onready var ray: RayCast3D = $RayCast3D
+ @onready var muzzle: OmniLight3D = $MuzzleLight
+ 
+-var stats: WeaponAssembler.Stats
++var stats: WeaponAssembler.Stats = null
+ var ammo: int = 0
+ var reloading: float = 0.0
+ var cool: float = 0.0
+@@ -21,10 +29,15 @@ func _ready() -> void:
+ 	_rng.randomize()
+ 
+ func equip(parts: Dictionary) -> void:
+-	stats = WeaponAssembler.assemble(parts)
+-	if stats == null:
++	var s := WeaponAssembler.assemble(parts)
++	if s == null:
+ 		return
+-	ammo = stats.mag
++	# Свап не дозаряжает: патроны переносятся и обрезаются новым размером магазина.
++	if stats == null:
++		ammo = s.mag
++	else:
++		ammo = mini(ammo, s.mag)
++	stats = s
+ 	reloading = 0.0
+ 	cool = 0.0
+ 	weapon_changed.emit(stats)
+@@ -60,13 +73,12 @@ func fire() -> void:
+ 	ammo -= 1
+ 	cool = 60.0 / stats.rof
+ 	ammo_changed.emit(ammo, stats.mag)
+-	muzzle.light_energy = 4.0
+-	var tw := create_tween()
+-	tw.tween_property(muzzle, "light_energy", 0.0, 0.07)
++	_flash()
++	var groups: Array[HitGroup] = []
+ 	var total := 0.0
+ 	var any_crit := false
+-	var hit_point := ray.global_position - ray.global_transform.basis.z * stats.range_m
+-	var last_collider: Object = null
++	var hit_point := _ray_end()
++	var best_dist := INF
+ 	var spread_tan := tan(deg_to_rad(stats.spread)) * stats.range_m
+ 	for i in stats.pellets:
+ 		ray.target_position = Vector3(
+@@ -76,17 +88,52 @@ func fire() -> void:
+ 		ray.force_raycast_update()
+ 		if not ray.is_colliding():
+ 			continue
+-		last_collider = ray.get_collider()
+-		var zone := last_collider as WeakZone
++		var point := ray.get_collision_point()
++		var dist := ray.global_position.distance_to(point)
++		if dist < best_dist:
++			best_dist = dist
++			hit_point = point
++		var collider: Object = ray.get_collider()
++		var host := _damage_host(collider)
++		if host == null:
++			continue
++		var zone := collider as WeakZone
+ 		var color_match := zone != null and zone.color_id == stats.color
+-		total += CombatMath.damage(stats.damage, zone != null, color_match, stats.crit_mult)
+-		any_crit = any_crit or (zone != null and color_match)
+-		hit_point = ray.get_collision_point()
++		var dmg := CombatMath.damage(stats.damage_pellet, zone != null, color_match, stats.crit_mult)
++		var group := _group_for(groups, host)
++		if group == null:
++			group = HitGroup.new()
++			group.host = host
++			groups.append(group)
++		group.damage += dmg
++		group.crit = group.crit or color_match
++		total += dmg
++		any_crit = any_crit or color_match
+ 	shot_fired.emit(hit_point, any_crit, stats.pellets)
+-	if total > 0.0:
+-		var target: Node = last_collider as Node
+-		while target != null and not target.has_method("take_damage"):
+-			target = target.get_parent()
+-		if target != null:
+-			target.call("take_damage", total, any_crit)
+-		hit_dealt.emit(total, any_crit, hit_point)
+\ No newline at end of file
++	if total <= 0.0:
++		return
++	for group in groups:
++		group.host.call("take_damage", group.damage, group.crit)
++	hit_dealt.emit(total, any_crit, hit_point)
++
++func _flash() -> void:
++	muzzle.light_energy = 4.0
++	var tw := create_tween()
++	tw.tween_property(muzzle, "light_energy", 0.0, 0.07)
++
++func _ray_end() -> Vector3:
++	return ray.global_position - ray.global_transform.basis.z * stats.range_m
++
++func _damage_host(collider: Object) -> Node:
++	var node := collider as Node
++	while node != null:
++		if node.has_method("take_damage"):
++			return node
++		node = node.get_parent()
++	return null
++
++func _group_for(groups: Array[HitGroup], host: Node) -> HitGroup:
++	for group in groups:
++		if group.host == host:
++			return group
++	return null
+diff --git a/src/combat/shot_fx.gd b/src/combat/shot_fx.gd
+index 5e3045d..c83329f 100644
+--- a/src/combat/shot_fx.gd
++++ b/src/combat/shot_fx.gd
+@@ -1,55 +1,101 @@
+ class_name ShotFx
+ extends Node3D
++## VFX выстрела на пуле: трейсеры и искры создаются один раз и переиспользуются.
++## Никаких аллокаций мешей/материалов в кадре выстрела (перф-цель Deck).
++
++const TRACER_POOL := 32
++const SPARK_POOL := 16
++const TRACER_LIFE := 0.08
++
++var _tracers: Array[MeshInstance3D] = []
++var _tracer_tw: Array[Tween] = []
++var _tracer_idx: int = 0
++var _sparks: Array[CPUParticles3D] = []
++var _spark_idx: int = 0
++var _mat_hit: StandardMaterial3D
++var _mat_crit: StandardMaterial3D
++
++func _ready() -> void:
++	_mat_hit = _make_mat(Color(1.0, 0.6, 0.25))
++	_mat_crit = _make_mat(Color(1.0, 0.85, 0.5))
++	var box := BoxMesh.new()
++	box.size = Vector3(0.02, 0.02, 1.0)
++	for i in TRACER_POOL:
++		var mi := MeshInstance3D.new()
++		mi.name = "Tracer%d" % i
++		mi.mesh = box
++		mi.visible = false
++		add_child(mi)
++		_tracers.append(mi)
++	_tracer_tw.resize(TRACER_POOL)
++	var spark_mesh := SphereMesh.new()
++	spark_mesh.radius = 0.02
++	spark_mesh.height = 0.04
++	var spark_mat := StandardMaterial3D.new()
++	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
++	spark_mat.albedo_color = Color.WHITE
++	spark_mesh.surface_set_material(0, spark_mat)
++	for i in SPARK_POOL:
++		var p := CPUParticles3D.new()
++		p.name = "Sparks%d" % i
++		p.mesh = spark_mesh
++		p.emitting = false
++		p.one_shot = true
++		p.lifetime = 0.3
++		p.explosiveness = 1.0
++		p.spread = 180.0
++		p.initial_velocity_min = 2.0
++		p.initial_velocity_max = 5.0
++		p.gravity = Vector3(0, -6, 0)
++		p.scale_amount_min = 0.02
++		p.scale_amount_max = 0.05
++		add_child(p)
++		_sparks.append(p)
+ 
+ func spawn(point: Vector3, crit: bool, pellets: int) -> void:
+ 	var cam := get_viewport().get_camera_3d()
+ 	if cam != null:
+-		var from := cam.global_position - cam.global_transform.basis.z * 0.5 + Vector3(0.12, -0.12, 0)
++		var cam_basis := cam.global_transform.basis
++		var from := cam.global_position - cam_basis.z * 0.5 + cam_basis.x * 0.12 - cam_basis.y * 0.12
+ 		_tracer(from, point, crit)
+-	_sparks(point, crit, pellets)
++	_emit_sparks(point, crit, pellets)
+ 
+ func _tracer(from: Vector3, to: Vector3, crit: bool) -> void:
+-	var mi := MeshInstance3D.new()
+-	var box := BoxMesh.new()
+-	box.size = Vector3(0.02, 0.02, 1.0)
+-	mi.mesh = box
+-	var mat := StandardMaterial3D.new()
+-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+-	mat.albedo_color = Color(1.0, 0.85, 0.5) if crit else Color(1.0, 0.6, 0.25)
+-	mat.emission_enabled = true
+-	mat.emission = mat.albedo_color
+-	mat.emission_energy_multiplier = 2.0
+-	mi.material_override = mat
+-	add_child(mi)
++	var dist := from.distance_to(to)
++	if dist < 0.05:
++		return
++	var i := _tracer_idx % _tracers.size()
++	_tracer_idx += 1
++	var mi := _tracers[i]
++	var prev := _tracer_tw[i]
++	if prev != null and prev.is_valid():
++		prev.kill()
++	mi.material_override = _mat_crit if crit else _mat_hit
++	mi.transparency = 0.0
++	mi.visible = true
+ 	mi.global_position = (from + to) * 0.5
+-	mi.look_at(to, Vector3.UP)
+-	mi.scale = Vector3(1, 1, from.distance_to(to))
++	var dir := (to - from).normalized()
++	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.FORWARD
++	mi.look_at(to, up)
++	mi.scale = Vector3(1.0, 1.0, dist)
+ 	var tw := create_tween()
+-	tw.tween_property(mi, "transparency", 1.0, 0.08)
+-	tw.tween_callback(mi.queue_free)
++	tw.tween_property(mi, "transparency", 1.0, TRACER_LIFE)
++	tw.tween_callback(func() -> void: mi.visible = false)
++	_tracer_tw[i] = tw
+ 
+-func _sparks(point: Vector3, crit: bool, pellets: int) -> void:
+-	var p := CPUParticles3D.new()
++func _emit_sparks(point: Vector3, crit: bool, pellets: int) -> void:
++	var p := _sparks[_spark_idx % _sparks.size()]
++	_spark_idx += 1
+ 	p.amount = 8 + pellets * 2
+-	p.lifetime = 0.3
+-	p.one_shot = true
+-	p.explosiveness = 1.0
+-	p.spread = 180.0
+-	p.initial_velocity_min = 2.0
+-	p.initial_velocity_max = 5.0
+-	p.gravity = Vector3(0, -6, 0)
+-	p.scale_amount_min = 0.02
+-	p.scale_amount_max = 0.05
+ 	p.color = Color(1.0, 0.9, 0.55) if crit else Color(0.85, 0.4, 0.2)
+-	var mesh := SphereMesh.new()
+-	mesh.radius = 0.02
+-	mesh.height = 0.04
+-	var mat := StandardMaterial3D.new()
+-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+-	mat.albedo_color = Color.WHITE
+-	mesh.surface_set_material(0, mat)
+-	p.mesh = mesh
+-	add_child(p)
+ 	p.global_position = point
+-	p.emitting = true
+-	get_tree().create_timer(0.6, true, false, true).timeout.connect(p.queue_free)
+\ No newline at end of file
++	p.restart()
++
++func _make_mat(c: Color) -> StandardMaterial3D:
++	var m := StandardMaterial3D.new()
++	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
++	m.albedo_color = c
++	m.emission_enabled = true
++	m.emission = c
++	m.emission_energy_multiplier = 2.0
++	return m
+diff --git a/src/core/game_director.gd b/src/core/game_director.gd
+index ef10f6c..ac6598a 100644
+--- a/src/core/game_director.gd
++++ b/src/core/game_director.gd
+@@ -43,17 +43,17 @@ func _unhandled_input(event: InputEvent) -> void:
+ 
+ func _on_hit(dmg: float, crit: bool, _p: Vector3) -> void:
+ 	log_label.text = "Урон %.0f%s" % [dmg, "  КРИТ" if crit else ""]
+-
+-func _on_shot(point: Vector3, crit: bool, pellets: int) -> void:
+-	fx.spawn(point, crit, pellets)
+-	player.kick(0.012 + 0.004 * pellets)
+-	sfx.play("shot", -6.0, randf_range(0.95, 1.05))
+ 	if crit:
+ 		sfx.play("crit", -4.0)
+ 		_hitstop()
+ 	else:
+ 		sfx.play("hit", -12.0)
+ 
++func _on_shot(point: Vector3, crit: bool, pellets: int) -> void:
++	fx.spawn(point, crit, pellets)
++	player.kick(0.012 + 0.004 * pellets)
++	sfx.play("shot", -6.0, randf_range(0.95, 1.05))
++
+ func _hitstop() -> void:
+ 	Engine.time_scale = 0.05
+ 	get_tree().create_timer(0.045, true, false, true).timeout.connect(
+@@ -109,4 +109,4 @@ func _toggle_menu() -> void:
+ 	else:
+ 		panel.visible = false
+ 		Engine.time_scale = 1.0
+-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+\ No newline at end of file
++		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+diff --git a/src/core/weapon_assembler.gd b/src/core/weapon_assembler.gd
+index 2205f24..a44053c 100644
+--- a/src/core/weapon_assembler.gd
++++ b/src/core/weapon_assembler.gd
+@@ -1,8 +1,11 @@
+ class_name WeaponAssembler
+ extends RefCounted
++## Единственный источник истины по статам оружия (GDD §3.3).
++## damage — урон ЗА ВЫСТРЕЛ целиком (все дробины), damage_pellet — на одну дробину.
+ 
+ class Stats extends RefCounted:
+ 	var damage: float = 0.0
++	var damage_pellet: float = 0.0
+ 	var pellets: int = 1
+ 	var rof: float = 120.0
+ 	var mag: int = 1
+@@ -49,7 +52,8 @@ static func assemble(parts: Dictionary) -> Stats:
+ 				AffixDef.Stat.RELOAD_PCT: rel_pct += a.value
+ 				AffixDef.Stat.CRIT_PCT: crit_pct += a.value
+ 	s.damage = frame.damage_base * (1.0 + barrel.barrel_mult) * (1.0 + dmg_pct)
+-	s.pellets = barrel.pellets + int(floor(pel_pct / 100.0))
++	s.pellets = maxi(1, barrel.pellets + int(floor(pel_pct / 100.0)))
++	s.damage_pellet = s.damage / float(s.pellets)
+ 	s.rof = frame.rof_base * (1.0 + rof_pct)
+ 	s.mag = mag.mag_size + int(mag_add)
+ 	s.reload = mag.reload_s * (1.0 + rel_pct)
+@@ -72,4 +76,4 @@ static func assemble(parts: Dictionary) -> Stats:
+ 		var pp := parts[slot2] as WeaponPartDef
+ 		if pp != null:
+ 			s.scrap += pp.scrap_value
+-	return s
+\ No newline at end of file
++	return s
+diff --git a/src/ui/weapon_panel.gd b/src/ui/weapon_panel.gd
+index f7542d0..2f8823f 100644
+--- a/src/ui/weapon_panel.gd
++++ b/src/ui/weapon_panel.gd
+@@ -1,5 +1,6 @@
+ class_name WeaponPanel
+ extends Control
++## Панель сборки на ходу. Читает только вычисленные статы WeaponAssembler.
+ 
+ signal equip_requested(part: WeaponPartDef)
+ signal dismantle_requested(part: WeaponPartDef)
+@@ -56,8 +57,11 @@ func refresh(scrap: int) -> void:
+ 		c.free()
+ 	var s := WeaponAssembler.assemble(_equipped)
+ 	if s != null:
+-		_stats.text = "%s · %s\nУрон %.0f x%d | Темп %.0f | Маг %d | Перез %.1f с\nРазброс %.1f° | Цвет %s | Лом %d" % [
+-			s.weapon_name, s.archetype, s.damage, s.pellets, s.rof, s.mag,
++		var dmg_text := "Урон %.0f" % s.damage
++		if s.pellets > 1:
++			dmg_text += " (%.0f×%d)" % [s.damage_pellet, s.pellets]
++		_stats.text = "%s · %s\n%s | Темп %.0f | Маг %d | Перез %.1f с\nРазброс %.1f° | Цвет %s | Лом %d" % [
++			s.weapon_name, s.archetype, dmg_text, s.rof, s.mag,
+ 			s.reload, s.spread, String(Palette.GAME_SHAPES[s.color]), scrap]
+ 	var slots: Array[int] = [
+ 		WeaponPartDef.Slot.BARREL, WeaponPartDef.Slot.FRAME, WeaponPartDef.Slot.GRIP,
+diff --git a/tools/test_weapon_assembler.gd b/tests/test_weapon_assembler.gd
+similarity index 60%
+rename from tools/test_weapon_assembler.gd
+rename to tests/test_weapon_assembler.gd
+index fec673a..c098bc5 100644
+--- a/tools/test_weapon_assembler.gd
++++ b/tests/test_weapon_assembler.gd
+@@ -1,6 +1,10 @@
+ extends GutTest
++## Формулы WeaponAssembler и перенос патронов при свапе (D1/D2 из M2.0).
+ 
+ func _parts() -> Dictionary:
++	return _parts_with_mag(8)
++
++func _parts_with_mag(size: int) -> Dictionary:
+ 	var barrel := WeaponPartDef.new()
+ 	barrel.slot = WeaponPartDef.Slot.BARREL
+ 	barrel.barrel_kind = WeaponPartDef.BarrelKind.SHOTGUN
+@@ -20,7 +24,7 @@ func _parts() -> Dictionary:
+ 	var mag := WeaponPartDef.new()
+ 	mag.slot = WeaponPartDef.Slot.MAG
+ 	mag.color = Palette.WeaponColor.CYAN
+-	mag.mag_size = 8
++	mag.mag_size = size
+ 	mag.reload_s = 2.0
+ 	return {
+ 		WeaponPartDef.Slot.BARREL: barrel,
+@@ -32,6 +36,21 @@ func _parts() -> Dictionary:
+ func test_damage_pipeline() -> void:
+ 	var s := WeaponAssembler.assemble(_parts())
+ 	assert_eq(s.damage, 140.0)
++	assert_eq(s.pellets, 6)
++
++func test_damage_pellet_is_share_of_shot() -> void:
++	var s := WeaponAssembler.assemble(_parts())
++	assert_almost_eq(s.damage_pellet, 140.0 / 6.0, 0.001)
++
++func test_damage_pellet_tracks_pellets() -> void:
++	var p := _parts()
++	var a := AffixDef.new()
++	a.stat = AffixDef.Stat.PELLETS_PCT
++	a.value = 100.0
++	(p[WeaponPartDef.Slot.BARREL] as WeaponPartDef).affixes.append(a)
++	var s := WeaponAssembler.assemble(p)
++	assert_eq(s.pellets, 7)
++	assert_almost_eq(s.damage_pellet, 140.0 / 7.0, 0.001)
+ 
+ func test_archetype_shotgun_semi() -> void:
+ 	var s := WeaponAssembler.assemble(_parts())
+@@ -72,4 +91,37 @@ func test_crit_affix() -> void:
+ 	a.value = 0.25
+ 	(p[WeaponPartDef.Slot.FRAME] as WeaponPartDef).affixes.append(a)
+ 	var s := WeaponAssembler.assemble(p)
+-	assert_eq(s.crit_mult, 3.75)
+\ No newline at end of file
++	assert_eq(s.crit_mult, 3.75)
++
++func test_first_equip_fills_mag() -> void:
++	var w := HitscanWeapon.new()
++	autofree(w)
++	w.equip(_parts_with_mag(8))
++	assert_eq(w.ammo, 8)
++
++func test_swap_keeps_ammo() -> void:
++	var w := HitscanWeapon.new()
++	autofree(w)
++	w.equip(_parts_with_mag(8))
++	w.ammo = 3
++	w.equip(_parts_with_mag(12))
++	assert_eq(w.ammo, 3)
++
++func test_swap_clamps_ammo_to_new_mag() -> void:
++	var w := HitscanWeapon.new()
++	autofree(w)
++	w.equip(_parts_with_mag(12))
++	w.ammo = 9
++	w.equip(_parts_with_mag(6))
++	assert_eq(w.ammo, 6)
++
++func test_swap_cancels_reload_without_refill() -> void:
++	var w := HitscanWeapon.new()
++	autofree(w)
++	w.equip(_parts_with_mag(8))
++	w.ammo = 2
++	w.start_reload()
++	assert_gt(w.reloading, 0.0)
++	w.equip(_parts_with_mag(8))
++	assert_eq(w.reloading, 0.0)
++	assert_eq(w.ammo, 2)
+diff --git a/tests/test_weapon_assembler.gd.uid b/tests/test_weapon_assembler.gd.uid
+new file mode 100644
+index 0000000..77dec96
+--- /dev/null
++++ b/tests/test_weapon_assembler.gd.uid
+@@ -0,0 +1 @@
++uid://r16gs4xvea15
+diff --git a/tools/balance_sim.py b/tools/balance_sim.py
+new file mode 100644
+index 0000000..17b8357
+--- /dev/null
++++ b/tools/balance_sim.py
+@@ -0,0 +1,181 @@
++#!/usr/bin/env python3
++"""ЦВЕТОЛОМ — офлайн-симулятор баланса v0.2.
++
++Читает balance/parts/*.tres, перебирает все сборки и печатает DPS-таблицу.
++Модель урона с M2.0: damage — урон за выстрел целиком, дробины делят его.
++Колонка "было" — legacy-модель до M2.0 (урон на каждую дробину), для истории.
++
++Запуск: python3 tools/balance_sim.py [--csv build/balance.csv] [--max-spread 5.0]
++Выход: 1, если разброс DPS по всем сборкам превышает --max-spread.
++Только stdlib, без зависимостей.
++"""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import itertools
++import re
++import statistics
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++PARTS = ROOT / "balance" / "parts"
++
++
++def _typed(raw: str):
++    v = raw.strip()
++    if v.startswith('"') and v.endswith('"'):
++        return v[1:-1]
++    if re.fullmatch(r"-?\d+", v):
++        return int(v)
++    if re.fullmatch(r"-?\d*\.\d+(e-?\d+)?", v, re.I):
++        return float(v)
++    if v in ("true", "false"):
++        return v == "true"
++    return v
++
++
++def _assign(target: dict, key: str, val: str) -> None:
++    key = key.strip()
++    val = val.strip()
++    m_arr = re.match(r"Array\[.*?\]\(\[(.*)\]\)", val)
++    if m_arr:
++        target[key] = re.findall(r'SubResource\("(\w+)"\)', m_arr.group(1))
++    elif val.startswith("SubResource"):
++        target[key] = re.search(r'"(\w+)"', val).group(1)  # type: ignore[union-attr]
++    else:
++        target[key] = _typed(val)
++
++
++def parse_tres(path: Path) -> tuple[dict, dict]:
++    """Возвращает (main_resource, sub_resources{id: dict})."""
++    text = path.read_text(encoding="utf-8")
++    subs: dict[str, dict] = {}
++    main: dict = {}
++    cur: dict | None = None
++    for line in text.splitlines():
++        s = line.strip()
++        m = re.match(r"\[sub_resource type=\"(\w+)\" id=\"(\w+)\"\]", s)
++        if m:
++            cur = {}
++            subs[m.group(2)] = cur
++            continue
++        if s == "[resource]":
++            cur = main
++            continue
++        if s.startswith("["):
++            cur = None
++            continue
++        if cur is not None and "=" in s:
++            key, val = s.split("=", 1)
++            _assign(cur, key, val)
++    return main, subs
++
++
++def load_parts() -> dict[int, list[dict]]:
++    by_slot: dict[int, list[dict]] = {i: [] for i in range(6)}
++    for path in sorted(PARTS.glob("*.tres")):
++        main, subs = parse_tres(path)
++        part = dict(main)
++        part["_file"] = path.stem
++        affixes = []
++        for sid in main.get("affixes", []) or []:
++            sub = subs.get(sid, {})
++            affixes.append({"stat": int(sub.get("stat", 0)), "value": float(sub.get("value", 0.0))})
++        part["_affixes"] = affixes
++        by_slot[int(part.get("slot", 1))].append(part)
++    return by_slot
++
++
++def affix_sum(part: dict, stat: int) -> float:
++    return sum(a["value"] for a in part["_affixes"] if a["stat"] == stat)
++
++
++def assemble(barrel: dict, frame: dict, grip: dict, mag: dict,
++             stock: dict | None, sight: dict | None) -> dict:
++    parts = [barrel, frame, grip, mag] + [p for p in (stock, sight) if p]
++    dmg_pct = sum(affix_sum(p, 0) for p in parts)
++    rof_pct = sum(affix_sum(p, 1) for p in parts)
++    pel_pct = sum(affix_sum(p, 2) for p in parts)
++    crit_pct = sum(affix_sum(p, 5) for p in parts)
++
++    pellets = max(1, int(barrel.get("pellets", 1)) + int(pel_pct // 100))
++    damage_shot = (float(frame.get("damage_base", 0.0))
++                   * (1.0 + float(barrel.get("barrel_mult", 0.0))) * (1.0 + dmg_pct))
++    rof = float(frame.get("rof_base", 120.0)) * (1.0 + rof_pct)
++    return {
++        "name": f"{frame['part_name']} {barrel['part_name']}",
++        "pellets": pellets,
++        "damage_shot": damage_shot,
++        "damage_pellet": damage_shot / pellets,
++        "dps": damage_shot * rof / 60.0,
++        "dps_legacy": damage_shot * pellets * rof / 60.0,
++        "rof": rof,
++        "crit": 3.0 * (1.0 + crit_pct),
++        "mag": int(mag.get("mag_size", 0)),
++        "color": ["AMBER", "CYAN", "GREEN"][int(mag.get("color", 0))],
++        "barrel": barrel["_file"], "frame": frame["_file"],
++        "grip": grip["_file"], "mag_file": mag["_file"],
++        "stock": (stock or {}).get("_file", "-"), "sight": (sight or {}).get("_file", "-"),
++    }
++
++
++def quantile(values: list[float], k: float) -> float:
++    return values[min(len(values) - 1, int(len(values) * k))]
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--csv", default="build/balance.csv")
++    ap.add_argument("--target-hp", type=float, default=100.0, help="HP цели для колонки TTK")
++    ap.add_argument("--max-spread", type=float, default=5.0, help="предел max/min DPS")
++    args = ap.parse_args()
++
++    p = load_parts()
++    rows = [assemble(b, f, g, m, s, si)
++            for b, f, g, m, s, si in itertools.product(
++                p[0], p[1], p[2], p[3], [None] + p[4], [None] + p[5])]
++
++    dps = sorted(r["dps"] for r in rows)
++    legacy = sorted(r["dps_legacy"] for r in rows)
++    spread = dps[-1] / max(dps[0], 1e-9)
++
++    print(f"Сборок: {len(rows)}  (стволы={len(p[0])} рамы={len(p[1])} "
++          f"рукояти={len(p[2])} магазины={len(p[3])})")
++    print(f"Цель: {args.target_hp:.0f} HP, крит ×3\n")
++    hdr = f"{'DPS':>7} {'было':>7} {'TTK':>6} {'выстр':>7} {'дроб':>4} {'rpm':>5}  сборка"
++    print(hdr)
++    print("-" * len(hdr))
++    for r in sorted(rows, key=lambda x: -x["dps"])[:10]:
++        ttk = args.target_hp / r["dps"]
++        print(f"{r['dps']:7.0f} {r['dps_legacy']:7.0f} {ttk:6.2f} {r['damage_shot']:7.0f} "
++              f"{r['pellets']:4d} {r['rof']:5.0f}  {r['name']} | "
++              f"{r['barrel']}+{r['grip']}+{r['mag_file']}")
++
++    print("\nИтоги по всем сборкам:")
++    print(f"  модель M2.0 (урон/выстрел)  min {dps[0]:7.0f} | med {statistics.median(dps):7.0f} | "
++          f"p90 {quantile(dps, 0.9):7.0f} | max {dps[-1]:7.0f}")
++    print(f"  legacy (урон×дробины)      min {legacy[0]:7.0f} | med {statistics.median(legacy):7.0f} | "
++          f"p90 {quantile(legacy, 0.9):7.0f} | max {legacy[-1]:7.0f}")
++    status = "OK" if spread <= args.max_spread else "ПРЕВЫШЕН"
++    print(f"  разброс DPS max/min: {spread:.1f}× при пределе {args.max_spread:.1f}× — {status}")
++
++    med = statistics.median(dps)
++    print("\nTTK трэша по медиане:")
++    print(f"  медиана DPS {med:.0f} → TTK {args.target_hp / med:.2f} с при {args.target_hp:.0f} HP")
++    print(f"  окно 0.5–1.0 с требует HP {med * 0.5:.0f}–{med * 1.0:.0f} при медианном DPS")
++
++    out = ROOT / args.csv
++    out.parent.mkdir(parents=True, exist_ok=True)
++    with out.open("w", newline="", encoding="utf-8") as f:
++        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
++        w.writeheader()
++        w.writerows(rows)
++    print(f"\nCSV: {out}")
++    return 0 if spread <= args.max_spread else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/test_weapon_assembler.gd.uid b/tools/test_weapon_assembler.gd.uid
+deleted file mode 100644
+index e2264c0..0000000
+--- a/tools/test_weapon_assembler.gd.uid
++++ /dev/null
+@@ -1 +0,0 @@
+-uid://cffbroubqy1pr
+-- 
+2.39.5
+

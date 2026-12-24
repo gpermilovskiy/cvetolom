@@ -43,16 +43,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_hit(dmg: float, crit: bool, _p: Vector3) -> void:
 	log_label.text = "Урон %.0f%s" % [dmg, "  КРИТ" if crit else ""]
-
-func _on_shot(point: Vector3, crit: bool, pellets: int) -> void:
-	fx.spawn(point, crit, pellets)
-	player.kick(0.012 + 0.004 * pellets)
-	sfx.play("shot", -6.0, randf_range(0.95, 1.05))
 	if crit:
 		sfx.play("crit", -4.0)
 		_hitstop()
 	else:
 		sfx.play("hit", -12.0)
+
+func _on_shot(point: Vector3, crit: bool, pellets: int) -> void:
+	fx.spawn(point, crit, pellets)
+	player.kick(0.012 + 0.004 * pellets)
+	sfx.play("shot", -6.0, randf_range(0.95, 1.05))
 
 func _hitstop() -> void:
 	Engine.time_scale = 0.05
