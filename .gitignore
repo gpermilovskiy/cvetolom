@@ -5,3 +5,10 @@ build/
 .DS_Store
 Thumbs.db
 free_assets/
+.aider*
+# Godot мусор, не нужен ИИ и git
+*.uid
+*.tmp
+*.import
+.godot/
+build/
