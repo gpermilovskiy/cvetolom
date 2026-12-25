@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RoomTemplate" format=3 uid="uid://dlqi441eicvly"]
+
+[ext_resource type="Script" uid="uid://cixrpmbwhbb2g" path="res://src/world/room_template.gd" id="1_c0fuo"]
+
+[resource]
+script = ExtResource("1_c0fuo")
+id = "arena_basic"
+name_ru = "Арена базовая"
+door_sockets = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)])
+spawn_points = Array[Vector3]([Vector3(0, 0, 5), Vector3(5, 0, -5), Vector3(-5, 0, -5)])

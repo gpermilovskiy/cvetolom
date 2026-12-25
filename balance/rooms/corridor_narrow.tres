@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoomTemplate" format=3 uid="uid://wqfg03v4j18k"]
+
+[ext_resource type="Script" uid="uid://cixrpmbwhbb2g" path="res://src/world/room_template.gd" id="1_t164v"]
+
+[resource]
+script = ExtResource("1_t164v")
+id = "corridor_narrow"
+name_ru = "Коридор узкий"
+type = 1
+size_m = Vector2(8, 30)
+enemy_budget_base = 6
+enemy_budget_per_floor = 2
+door_sockets = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)])
+spawn_points = Array[Vector3]([Vector3(0, 0, 10), Vector3(0, 0, -10)])

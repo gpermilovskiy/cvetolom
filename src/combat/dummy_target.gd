@@ -11,7 +11,7 @@ var _dead: bool = false
 func _ready() -> void:
 	hp = max_hp
 
-func take_damage(amount: float, crit: bool) -> void:
+func take_damage(amount: float, crit: bool, _zone: bool = false, _color_match: bool = false) -> void:
 	if _dead:
 		return
 	hp -= amount

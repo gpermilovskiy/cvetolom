@@ -8,5 +8,5 @@ script = ExtResource("2_t1a35")
 slot = 0
 part_name = "Нарезной"
 scrap_value = 8
-barrel_mult = 1.0
+barrel_mult = 1.25
 spread_deg = 1.2

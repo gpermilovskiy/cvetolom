@@ -15,6 +15,8 @@ func _ready() -> void:
 	_streams["reload"] = _wav(_reload_samples())
 	_streams["loot"] = _wav(_loot_samples())
 	_streams["dry"] = _wav(_dry_samples())
+	_streams["hurt"] = _wav(_hurt_samples())
+	_streams["scream"] = _wav(_scream_samples())
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -101,4 +103,24 @@ func _dry_samples() -> PackedFloat32Array:
 	for i in n:
 		var t := float(i) / 22050.0
 		out[i] = _rng.randf_range(-1.0, 1.0) * exp(-t * 100.0) * 0.35
+	return out
+
+func _hurt_samples() -> PackedFloat32Array:
+	var n := int(0.18 * 22050.0)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / 22050.0
+		var env := exp(-t * 22.0)
+		out[i] = (sin(t * TAU * 70.0) * 0.6 + _rng.randf_range(-1.0, 1.0) * 0.3) * env
+	return out
+
+func _scream_samples() -> PackedFloat32Array:
+	var n := int(0.5 * 22050.0)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / 22050.0
+		var env := exp(-t * 6.0)
+		out[i] = (sin(t * TAU * (900.0 - t * 1200.0)) * 0.4 + _rng.randf_range(-1.0, 1.0) * 0.15) * env
 	return out

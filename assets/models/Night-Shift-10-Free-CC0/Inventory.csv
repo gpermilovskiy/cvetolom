@@ -1,0 +1,11 @@
+ID,Name,Family,Category,Type,File,Length X (m),Height Y (m),Depth Z (m),Triangles,License
+S01,Kestrel,Standard,Sidearms,Service pistol,Standard/Sidearms/Kestrel.glb,0.20500,0.13372,0.04715,1078,CC0
+S12,Transit,Standard,Automatics,Drum SMG,Standard/Automatics/Transit.glb,0.61000,0.27598,0.09423,1862,CC0
+S17,Switchyard,Standard,Shotguns & sport,Pump shotgun,Standard/Shotguns & sport/Switchyard.glb,0.98000,0.18932,0.06084,908,CC0
+S31,Timber,Standard,Rifles,Woodland rifle,Standard/Rifles/Timber.glb,0.91000,0.32552,0.10897,1186,CC0
+S33,Ridgeline,Standard,Range & support,Bolt-action rifle,Standard/Range & support/Ridgeline.glb,1.15000,0.28158,0.17317,1190,CC0
+L01,Orbit,Field Lab,Pocket science,Gravity pistol,Field Lab/Pocket science/Orbit.glb,0.32500,0.20676,0.09220,1078,CC0
+L13,Steamjack,Field Lab,Thermal systems,Steam carbine,Field Lab/Thermal systems/Steamjack.glb,0.68000,0.32937,0.18367,1210,CC0
+L18,Prism,Field Lab,Signal & light,Spectrum rifle,Field Lab/Signal & light/Prism.glb,0.91000,0.26041,0.08931,1578,CC0
+L27,Piston,Field Lab,Magnetic drive,Impact driver,Field Lab/Magnetic drive/Piston.glb,0.56000,0.29329,0.13541,1390,CC0
+L33,Arcade,Field Lab,Heavy experiments,Arc cannon,Field Lab/Heavy experiments/Arcade.glb,0.59000,0.28924,0.14842,960,CC0

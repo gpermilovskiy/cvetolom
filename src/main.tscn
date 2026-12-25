@@ -1,14 +1,25 @@
 [gd_scene format=3 uid="uid://d1sktnvydleim"]
 
-[ext_resource type="Script" uid="uid://bsl0y71jrthdp" path="res://src/main.gd" id="1_fyndt"]
+[ext_resource type="Script" uid="uid://ctufo68mcblrh" path="res://src/core/game_director.gd" id="1_kqbth"]
 [ext_resource type="Script" uid="uid://x7lydt7seqih" path="res://src/core/sfx.gd" id="2_kf8lf"]
-[ext_resource type="PackedScene" uid="uid://dpge83ko0y1cs" path="res://src/combat/mannequin.tscn" id="2_kmhfv"]
 [ext_resource type="Script" uid="uid://cjbkpcyfdeqry" path="res://src/combat/shot_fx.gd" id="3_mgm53"]
 [ext_resource type="PackedScene" uid="uid://deh8qysnr0pse" path="res://src/player/player.tscn" id="3_rlaii"]
+[ext_resource type="Script" uid="uid://c5o76gxgm47oi" path="res://src/world/spawn_director.gd" id="3_srxbw"]
+[ext_resource type="Resource" uid="uid://ccyevt7nogmao" path="res://balance/enemies/crawler.tres" id="4_d3u4l"]
 [ext_resource type="Shader" uid="uid://drupg245u1vln" path="res://src/ui/post_fx.gdshader" id="5_kf8lf"]
-[ext_resource type="Script" uid="uid://mediot5ix3py" path="res://src/combat/dummy_target.gd" id="5_mgm53"]
+[ext_resource type="Resource" uid="uid://577sfhl2dxsq" path="res://balance/enemies/screamer.tres" id="5_mlv6i"]
 [ext_resource type="Script" uid="uid://roh5mqrvsq1v" path="res://src/ui/weapon_panel.gd" id="7_kf8lf"]
-[ext_resource type="Script" uid="uid://dvvdtfilwqm0x" path="res://src/player/player.gd" id="7_uewes"]
+[ext_resource type="PackedScene" uid="uid://bubrjxgtpqbw7" path="res://src/world/arena.tscn" id="7_tb146"]
+[ext_resource type="Script" uid="uid://b6yv185bwalcv" path="res://src/world/arena.gd" id="8_kqbth"]
+[ext_resource type="Script" uid="uid://dvvdtfilwqm0x" path="res://src/player/player.gd" id="10_srxbw"]
+[ext_resource type="Script" path="res://src/world/floor_director.gd" id="11_floors"]
+[ext_resource type="Script" path="res://src/core/telemetry.gd" id="12_telem"]
+[ext_resource type="Script" uid="uid://cixrpmbwhbb2g" path="res://src/world/room_template.gd" id="13_rtempl"]
+[ext_resource type="Resource" path="res://balance/rooms/arena_basic.tres" id="14_room1"]
+[ext_resource type="Resource" path="res://balance/rooms/corridor_narrow.tres" id="15_room2"]
+[ext_resource type="Resource" path="res://balance/rooms/elite_chamber.tres" id="16_room3"]
+[ext_resource type="Resource" path="res://balance/rooms/service_hall.tres" id="17_room4"]
+[ext_resource type="Resource" path="res://balance/enemies/hooker_elite.tres" id="18_elite"]
 
 [sub_resource type="Environment" id="Environment_kqbth"]
 background_mode = 1
@@ -20,106 +31,112 @@ fog_enabled = true
 fog_light_color = Color(0.14117648, 0.101960786, 0.07058824, 1)
 fog_density = 0.06
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_srxbw"]
-albedo_color = Color(0.43137255, 0.2901961, 0.16470589, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_d3u4l"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_srxbw"]
 shader = ExtResource("5_kf8lf")
 shader_parameter/color_steps = 16.0
 shader_parameter/dither_amount = 0.6
 shader_parameter/vignette_strength = 0.45
 shader_parameter/grain_amount = 0.05
 
-[node name="Main" type="Node" unique_id=840539878]
-script = ExtResource("1_fyndt")
+[node name="Main" type="Node" unique_id=576821898]
+process_mode = 3
+script = ExtResource("1_kqbth")
 
-[node name="Sfx" type="Node" parent="." unique_id=1037152540]
+[node name="Sfx" type="Node" parent="." unique_id=1976018142]
+process_mode = 3
 script = ExtResource("2_kf8lf")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1071844669]
+[node name="SpawnDirector" type="Node" parent="." unique_id=488637081]
+process_mode = 1
+script = ExtResource("3_srxbw")
+crawler_def = ExtResource("4_d3u4l")
+screamer_def = ExtResource("5_mlv6i")
+elite_def = ExtResource("18_elite")
+
+[node name="FloorDirector" type="Node" parent="."]
+script = ExtResource("11_floors")
+templates = Array[ExtResource("13_rtempl")]([ExtResource("14_room1"), ExtResource("15_room2"), ExtResource("16_room3"), ExtResource("17_room4")])
+
+[node name="Telemetry" type="Node" parent="."]
+script = ExtResource("12_telem")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1043801957]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 0
 stretch = true
 stretch_shrink = 2
 
-[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=643870862]
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1741747310]
 own_world_3d = true
 render_target_update_mode = 4
 
-[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=351706928]
+[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=57572806]
+process_mode = 1
 
-[node name="ShotFx" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=1209809574]
+[node name="ShotFx" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=1877640902]
 script = ExtResource("3_mgm53")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World" unique_id=862793711]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World" unique_id=1197102933]
 environment = SubResource("Environment_kqbth")
 
-[node name="Lamp" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World" unique_id=395028462]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
-light_color = Color(1, 0.7019608, 0.41960785, 1)
-light_energy = 2.0
-omni_range = 6.0
+[node name="Arena" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=1795761524 instance=ExtResource("7_tb146")]
+script = ExtResource("8_kqbth")
 
-[node name="Floor" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=868908476]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
-use_collision = true
-size = Vector3(12, 0.5, 12)
-material = SubResource("StandardMaterial3D_srxbw")
-
-[node name="Ceiling" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=878033374]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-use_collision = true
-size = Vector3(12, 0.5, 12)
-material = SubResource("StandardMaterial3D_srxbw")
-
-[node name="WallN" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=680771193]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -6)
-use_collision = true
-size = Vector3(12, 3.5, 0.5)
-material = SubResource("StandardMaterial3D_srxbw")
-
-[node name="WallS" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=736966556]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 6)
-use_collision = true
-size = Vector3(12, 3.5, 0.5)
-material = SubResource("StandardMaterial3D_srxbw")
-
-[node name="WallW" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=548936324]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, 0)
-use_collision = true
-size = Vector3(0.5, 3.5, 12)
-material = SubResource("StandardMaterial3D_srxbw")
-
-[node name="WallE" type="CSGBox3D" parent="SubViewportContainer/SubViewport/World" unique_id=1167165235]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 0)
-use_collision = true
-size = Vector3(0.5, 3.5, 12)
-material = SubResource("StandardMaterial3D_srxbw")
-
-[node name="Mannequin" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=2032876370 instance=ExtResource("2_kmhfv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
-script = ExtResource("5_mgm53")
-
-[node name="Player" type="CharacterBody3D" parent="SubViewportContainer/SubViewport/World" unique_id=407411651 instance=ExtResource("3_rlaii")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+[node name="Player" type="CharacterBody3D" parent="SubViewportContainer/SubViewport/World" unique_id=940149180 instance=ExtResource("3_rlaii")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
 collision_layer = 8
 collision_mask = 3
-script = ExtResource("7_uewes")
+script = ExtResource("10_srxbw")
 
-[node name="PostFX" type="CanvasLayer" parent="SubViewportContainer/SubViewport" unique_id=816921240]
+[node name="PostFX" type="CanvasLayer" parent="SubViewportContainer/SubViewport" unique_id=616267878]
 
-[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/PostFX" unique_id=561715199]
-material = SubResource("ShaderMaterial_d3u4l")
+[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/PostFX" unique_id=317482381]
+material = SubResource("ShaderMaterial_srxbw")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=733631399]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1770063151]
+process_mode = 3
 layer = 10
 
-[node name="HealthLabel" type="Label" parent="HUD" unique_id=1428187021]
+[node name="DamageFlash" type="ColorRect" parent="HUD" unique_id=1767668662]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.55, 0.06, 0.03, 0)
+
+[node name="Crosshair" type="ColorRect" parent="HUD" unique_id=308681053]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+
+[node name="ReloadBar" type="ColorRect" parent="HUD" unique_id=1882339809]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -70.0
+offset_right = 80.0
+offset_bottom = -62.0
+mouse_filter = 2
+color = Color(1, 0.7019608, 0.41960785, 1)
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=1253298273]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -127,9 +144,43 @@ offset_left = 16.0
 offset_top = -40.0
 offset_right = 200.0
 offset_bottom = -16.0
-text = "29"
+text = "HP 100"
 
-[node name="PromptLabel" type="Label" parent="HUD" unique_id=1524311746]
+[node name="VersionLabel" type="Label" parent="HUD" unique_id=682204759]
+modulate = Color(1, 1, 1, 0.55)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -66.0
+offset_right = 200.0
+offset_bottom = -46.0
+theme_override_font_sizes/font_size = 12
+text = "M2.3.0"
+
+[node name="FloorLabel" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 42.0
+offset_right = 320.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="WaveLabel" type="Label" parent="HUD" unique_id=904751452]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 74.0
+offset_right = 220.0
+offset_bottom = 102.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=430596333]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -139,16 +190,16 @@ offset_left = -260.0
 offset_top = -40.0
 offset_right = 260.0
 offset_bottom = -16.0
-text = "F фонарь · Tab сборка · M звук · F9 заново"
+text = "F фонарь · Tab сборка · E подбор · 1/2 дверь · M звук · F9 заново"
 horizontal_alignment = 1
 
-[node name="DamageLog" type="Label" parent="HUD" unique_id=535641690]
+[node name="DamageLog" type="Label" parent="HUD" unique_id=1376620245]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 420.0
 offset_bottom = 48.0
 
-[node name="AmmoLabel" type="Label" parent="HUD" unique_id=1072780328]
+[node name="AmmoLabel" type="Label" parent="HUD" unique_id=1394739633]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -160,7 +211,7 @@ offset_right = -16.0
 offset_bottom = -16.0
 horizontal_alignment = 2
 
-[node name="WeaponLabel" type="Label" parent="HUD" unique_id=1188622571]
+[node name="WeaponLabel" type="Label" parent="HUD" unique_id=1620727373]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -170,7 +221,7 @@ offset_right = -16.0
 offset_bottom = 40.0
 horizontal_alignment = 2
 
-[node name="ScrapLabel" type="Label" parent="HUD" unique_id=1488278216]
+[node name="ScrapLabel" type="Label" parent="HUD" unique_id=583715355]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -180,17 +231,65 @@ offset_right = -16.0
 offset_bottom = 68.0
 horizontal_alignment = 2
 
-[node name="ToastLabel" type="Label" parent="HUD" unique_id=175163320]
+[node name="ToastLabel" type="Label" parent="HUD" unique_id=1234510066]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -200.0
-offset_top = 64.0
-offset_right = 200.0
-offset_bottom = 96.0
+offset_left = -240.0
+offset_top = 106.0
+offset_right = 240.0
+offset_bottom = 138.0
 horizontal_alignment = 1
 
-[node name="MuteButton" type="Button" parent="HUD" unique_id=1929200338]
+[node name="DoorLabel" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 176.0
+offset_right = 420.0
+offset_bottom = 204.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="ReloadLabel" type="Label" parent="HUD" unique_id=1329368487]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -90.0
+offset_right = 80.0
+offset_bottom = -72.0
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="HeatLabel" type="Label" parent="HUD" unique_id=469306745]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -110.0
+offset_right = 80.0
+offset_bottom = -92.0
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="PickupPrompt" type="Label" parent="HUD" unique_id=1546630985]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 142.0
+offset_right = 160.0
+offset_bottom = 170.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="MuteButton" type="Button" parent="HUD" unique_id=319320159]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -199,7 +298,63 @@ offset_top = 12.0
 offset_right = 90.0
 offset_bottom = 40.0
 
-[node name="WeaponPanel" type="Control" parent="HUD" unique_id=739975614]
+[node name="WeaponPanel" type="Control" parent="HUD" unique_id=1224705651]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("7_kf8lf")
+
+[node name="DeathScreen" type="Control" parent="HUD" unique_id=335848559]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Bg" type="ColorRect" parent="HUD/DeathScreen" unique_id=1514293700]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.02, 0.02, 0.82)
+
+[node name="Title" type="Label" parent="HUD/DeathScreen" unique_id=998170210]
+modulate = Color(0.7882353, 0.27058825, 0.18431373, 1)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -80.0
+offset_right = 320.0
+offset_bottom = 8.0
+theme_override_font_sizes/font_size = 64
+text = "ТЫ МЁРТВ"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="HUD/DeathScreen" unique_id=2076234324]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = 16.0
+offset_right = 320.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 20
+text = "F9 — начать заново"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="HUD/DeathScreen" unique_id=2038192880]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = 64.0
+offset_right = 110.0
+offset_bottom = 104.0
+text = "Заново (F9)"

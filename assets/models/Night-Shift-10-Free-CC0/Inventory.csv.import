@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dkhbkc23jmrkv"
+
+[deps]
+
+files=["res://assets/models/Night-Shift-10-Free-CC0/Inventory.Name.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Family.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Category.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Type.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.File.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Length X (m).translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Height Y (m).translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Depth Z (m).translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Triangles.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.License.translation"]
+
+source_file="res://assets/models/Night-Shift-10-Free-CC0/Inventory.csv"
+dest_files=["res://assets/models/Night-Shift-10-Free-CC0/Inventory.Name.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Family.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Category.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Type.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.File.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Length X (m).translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Height Y (m).translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Depth Z (m).translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.Triangles.translation", "res://assets/models/Night-Shift-10-Free-CC0/Inventory.License.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

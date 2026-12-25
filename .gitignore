@@ -4,3 +4,4 @@ export_presets.cfg
 build/
 .DS_Store
 Thumbs.db
+free_assets/

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://ccyevt7nogmao"]
+
+[ext_resource type="Script" uid="uid://deneopdva7lt4" path="res://src/combat/enemy_def.gd" id="1_1gjct"]
+
+[resource]
+script = ExtResource("1_1gjct")
+id = "crawler"
+name_ru = "Ползун"
+max_hp = 200.0
+speed = 4.2
+damage = 12.0
+body_radius = 0.42
+body_height = 1.5
+body_color = Color(0.22745098, 0.16470589, 0.1254902, 1)
+zone_offset = Vector3(0, 1.2, -0.4)

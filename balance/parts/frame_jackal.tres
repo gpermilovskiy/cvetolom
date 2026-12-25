@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://ghqlui216pof"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_46x61"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_cqn5u"]
+
+[resource]
+script = ExtResource("2_cqn5u")
+part_name = "Шакал"
+tier = 1
+scrap_value = 15
+damage_base = 30.0
+rof_base = 180.0
+color = 2

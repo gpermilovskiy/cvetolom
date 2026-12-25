@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://577sfhl2dxsq"]
+
+[ext_resource type="Script" uid="uid://deneopdva7lt4" path="res://src/combat/enemy_def.gd" id="1_hugtx"]
+
+[resource]
+script = ExtResource("1_hugtx")
+id = "screamer"
+name_ru = "Крикун"
+max_hp = 180.0
+speed = 3.2
+damage = 9.0
+attack_range = 14.0
+attack_windup = 0.6
+attack_cooldown = 2.5
+body_radius = 0.34
+body_height = 1.9
+body_color = Color(0.16862746, 0.1882353, 0.1882353, 1)
+zone_offset = Vector3(0, 1.55, -0.33)
+zone_radius = 0.17
+zone_color = 1

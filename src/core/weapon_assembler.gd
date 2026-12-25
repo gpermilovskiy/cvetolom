@@ -1,8 +1,5 @@
 class_name WeaponAssembler
 extends RefCounted
-## Единственный источник истины по статам оружия (GDD §3.3).
-## damage — урон ЗА ВЫСТРЕЛ целиком (все дробины), damage_pellet — на одну дробину.
-
 class Stats extends RefCounted:
 	var damage: float = 0.0
 	var damage_pellet: float = 0.0
@@ -10,21 +7,24 @@ class Stats extends RefCounted:
 	var rof: float = 120.0
 	var mag: int = 1
 	var reload: float = 2.0
+	var reload_kind: WeaponPartDef.ReloadKind = WeaponPartDef.ReloadKind.SWAP
+	var damage_mult: float = 1.0
+	var overheat_cooldown: float = 2.0
+	var perfect_window: float = 0.3
 	var spread: float = 1.0
 	var range_m: float = 40.0
 	var color: Palette.WeaponColor = Palette.WeaponColor.AMBER
 	var fire_mode: WeaponPartDef.FireMode = WeaponPartDef.FireMode.SEMI
+	var barrel_kind: WeaponPartDef.BarrelKind = WeaponPartDef.BarrelKind.RIFLE
 	var archetype: String = ""
 	var weapon_name: String = ""
 	var crit_mult: float = 3.0
 	var scrap: int = 0
-
 const ARCHETYPES := {
 	"0_0": "Помповый дробовик", "0_1": "Автодробовик",
 	"1_0": "Винтовка", "1_1": "Штурмовая винтовка",
 	"2_0": "Снайперская", "2_1": "Пулемёт",
 }
-
 static func assemble(parts: Dictionary) -> Stats:
 	var barrel := parts.get(WeaponPartDef.Slot.BARREL) as WeaponPartDef
 	var frame := parts.get(WeaponPartDef.Slot.FRAME) as WeaponPartDef
@@ -57,6 +57,10 @@ static func assemble(parts: Dictionary) -> Stats:
 	s.rof = frame.rof_base * (1.0 + rof_pct)
 	s.mag = mag.mag_size + int(mag_add)
 	s.reload = mag.reload_s * (1.0 + rel_pct)
+	s.reload_kind = mag.reload_kind
+	s.damage_mult = 0.85 if mag.reload_kind == WeaponPartDef.ReloadKind.SINGLE else 1.0
+	s.overheat_cooldown = mag.overheat_cooldown
+	s.perfect_window = mag.perfect_window
 	var stock := parts.get(WeaponPartDef.Slot.STOCK) as WeaponPartDef
 	var sight := parts.get(WeaponPartDef.Slot.SIGHT) as WeaponPartDef
 	var stab := 0.0
@@ -67,8 +71,9 @@ static func assemble(parts: Dictionary) -> Stats:
 		acc = sight.accuracy
 	s.spread = maxf(0.15, barrel.spread_deg - acc - stab * 0.5)
 	s.range_m = barrel.range_m
-	s.color = mag.color
+	s.color = frame.color
 	s.fire_mode = grip.fire_mode
+	s.barrel_kind = barrel.barrel_kind
 	s.archetype = String(ARCHETYPES.get("%d_%d" % [barrel.barrel_kind, grip.fire_mode], "Самопал"))
 	s.weapon_name = frame.part_name + " " + barrel.part_name
 	s.crit_mult = 3.0 * (1.0 + crit_pct)

@@ -52,13 +52,11 @@ func _ready() -> void:
 		add_child(p)
 		_sparks.append(p)
 
-func spawn(point: Vector3, crit: bool, pellets: int) -> void:
-	var cam := get_viewport().get_camera_3d()
-	if cam != null:
-		var cam_basis := cam.global_transform.basis
-		var from := cam.global_position - cam_basis.z * 0.5 + cam_basis.x * 0.12 - cam_basis.y * 0.12
-		_tracer(from, point, crit)
+func spawn(from: Vector3, point: Vector3, crit: bool, pellets: int) -> void:
+	_tracer(from, point, crit)
 	_emit_sparks(point, crit, pellets)
+
+## Трейсер начинает в точке muzzle оружия, конец остаётся camera-ray impact/aim point.
 
 func _tracer(from: Vector3, to: Vector3, crit: bool) -> void:
 	var dist := from.distance_to(to)

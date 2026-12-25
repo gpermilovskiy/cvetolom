@@ -7,38 +7,40 @@
 radius = 0.35
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" unique_id=407411651]
+[node name="Player" type="CharacterBody3D" unique_id=940149180]
 collision_layer = 8
 collision_mask = 3
 script = ExtResource("1_rxibo")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=589195083]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1831568890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_rxibo")
 
-[node name="Head" type="Node3D" parent="." unique_id=1659197751]
+[node name="Head" type="Node3D" parent="." unique_id=2022833299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1821694982]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=52024683]
 current = true
 fov = 80.0
 
-[node name="Flashlight" type="SpotLight3D" parent="Head/Camera3D" unique_id=153291166]
+[node name="Flashlight" type="SpotLight3D" parent="Head/Camera3D" unique_id=8422509]
 visible = false
 light_color = Color(1, 0.8509804, 0.627451, 1)
 light_energy = 2.0
 spot_range = 12.0
 spot_angle = 35.0
 
-[node name="Weapon" type="Node3D" parent="Head/Camera3D" unique_id=1010125014]
+[node name="Weapon" type="Node3D" parent="Head/Camera3D" unique_id=47337218]
 script = ExtResource("2_mf2ua")
+viewmodel_offset = Vector3(0.24, -0.20, -0.42)
+viewmodel_rotation_deg = Vector3(0.0, 0.0, 0.0)
 
-[node name="RayCast3D" type="RayCast3D" parent="Head/Camera3D/Weapon" unique_id=1907216812]
+[node name="RayCast3D" type="RayCast3D" parent="Head/Camera3D/Weapon" unique_id=566453525]
 target_position = Vector3(0, 0, -60)
 collision_mask = 7
 collide_with_areas = true
 
-[node name="MuzzleLight" type="OmniLight3D" parent="Head/Camera3D/Weapon" unique_id=1073696032]
+[node name="MuzzleLight" type="OmniLight3D" parent="Head/Camera3D/Weapon" unique_id=480866724]
 light_color = Color(1, 0.7019608, 0.41960785, 1)
 light_energy = 0.0
 omni_range = 3.0

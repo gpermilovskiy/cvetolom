@@ -16,4 +16,5 @@ tier = 1
 scrap_value = 15
 damage_base = 22.0
 rof_base = 420.0
+color = 1
 affixes = Array[ExtResource("1_d3b54")]([SubResource("Resource_jch5c")])

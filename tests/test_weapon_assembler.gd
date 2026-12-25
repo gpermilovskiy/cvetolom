@@ -63,9 +63,11 @@ func test_archetype_rifle_auto() -> void:
 	var s := WeaponAssembler.assemble(p)
 	assert_eq(s.archetype, "Штурмовая винтовка")
 
-func test_color_from_mag() -> void:
-	var s := WeaponAssembler.assemble(_parts())
-	assert_eq(s.color, Palette.WeaponColor.CYAN)
+func test_color_from_frame() -> void:
+	var p := _parts()
+	(p[WeaponPartDef.Slot.FRAME] as WeaponPartDef).color = Palette.WeaponColor.CYAN
+	var s := WeaponAssembler.assemble(p)
+	assert_eq(s.color, Palette.WeaponColor.CYAN)	
 
 func test_pellets_threshold() -> void:
 	var p := _parts()
@@ -95,29 +97,28 @@ func test_crit_affix() -> void:
 
 func test_first_equip_fills_mag() -> void:
 	var w := HitscanWeapon.new()
-	autofree(w)
 	w.equip(_parts_with_mag(8))
 	assert_eq(w.ammo, 8)
+	w.free()
 
 func test_swap_keeps_ammo() -> void:
 	var w := HitscanWeapon.new()
-	autofree(w)
 	w.equip(_parts_with_mag(8))
 	w.ammo = 3
 	w.equip(_parts_with_mag(12))
 	assert_eq(w.ammo, 3)
+	w.free()
 
 func test_swap_clamps_ammo_to_new_mag() -> void:
 	var w := HitscanWeapon.new()
-	autofree(w)
 	w.equip(_parts_with_mag(12))
 	w.ammo = 9
 	w.equip(_parts_with_mag(6))
 	assert_eq(w.ammo, 6)
+	w.free()
 
 func test_swap_cancels_reload_without_refill() -> void:
 	var w := HitscanWeapon.new()
-	autofree(w)
 	w.equip(_parts_with_mag(8))
 	w.ammo = 2
 	w.start_reload()
@@ -125,3 +126,4 @@ func test_swap_cancels_reload_without_refill() -> void:
 	w.equip(_parts_with_mag(8))
 	assert_eq(w.reloading, 0.0)
 	assert_eq(w.ammo, 2)
+	w.free()

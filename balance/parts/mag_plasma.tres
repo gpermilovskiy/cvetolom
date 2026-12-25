@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponPartDef" format=3 uid="uid://7vtpxs47nsp"]
+
+[ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_hvrl1"]
+[ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_c0116"]
+
+[sub_resource type="Resource" id="Resource_jebew"]
+script = ExtResource("1_hvrl1")
+value = 0.15
+label_ru = "+15% урона"
+
+[resource]
+script = ExtResource("2_c0116")
+slot = 3
+part_name = "Плазма"
+tier = 2
+scrap_value = 11
+mag_size = 999
+reload_kind = 2
+overheat_cooldown = 2.5
+affixes = Array[ExtResource("1_hvrl1")]([SubResource("Resource_jebew")])

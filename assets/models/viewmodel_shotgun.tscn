@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/Night-Shift-10-Free-CC0/Standard/Shotguns & sport/Switchyard.glb" id="1_ynot4"]
+
+[node name="Viewmodel" type="Node3D" unique_id=2010451302]
+
+[node name="ImportedModel" type="Node3D" parent="." unique_id=1755777024 instance=ExtResource("1_ynot4")]
+transform = Transform3D(-2.0981465e-08, 0, -0.48, 0, 0.48, 0, 0.48, 0, -2.0981465e-08, 0, 0, 0)
+
+[node name="Muzzle" type="Marker3D" parent="." unique_id=438803820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02959056, -0.36140543)

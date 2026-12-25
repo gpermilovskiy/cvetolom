@@ -1,0 +1,4 @@
+Корень проекта: C:\Users\Георгий\Documents\cv_project\cvetolom\cvetolom
+Найдено файлов: 55
+Записано: C:\Users\Георгий\Documents\cv_project\cvetolom\cvetolom\PROJECT_DUMP.txt (146580 байт)
+Готово.

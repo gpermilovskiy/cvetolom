@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoomTemplate" format=3 uid="uid://cyj1eiyjkasy8"]
+
+[ext_resource type="Script" uid="uid://cixrpmbwhbb2g" path="res://src/world/room_template.gd" id="1_rpove"]
+
+[resource]
+script = ExtResource("1_rpove")
+id = "service_hall"
+name_ru = "Сервисный зал"
+type = 3
+size_m = Vector2(15, 15)
+enemy_budget_base = 5
+enemy_budget_per_floor = 1
+door_sockets = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0)])
+spawn_points = Array[Vector3]([Vector3(0, 0, 5)])

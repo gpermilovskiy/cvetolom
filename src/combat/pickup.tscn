@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://61aw42718n00"]
+
+[ext_resource type="Script" uid="uid://88e6bv8chai2" path="res://src/combat/pickup.gd" id="1_pickup"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_pickup"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="SphereShape3D" id="SphereShape_pickup"]
+radius = 0.4
+
+[node name="Pickup" type="Node3D" unique_id=1502797899]
+script = ExtResource("1_pickup")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=729335627]
+mesh = SubResource("SphereMesh_pickup")
+
+[node name="Area" type="Area3D" parent="." unique_id=888526367]
+collision_layer = 0
+collision_mask = 8
+
+[node name="Collision" type="CollisionShape3D" parent="Area" unique_id=1229672851]
+shape = SubResource("SphereShape_pickup")

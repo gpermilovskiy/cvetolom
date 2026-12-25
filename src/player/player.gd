@@ -4,11 +4,15 @@ extends CharacterBody3D
 signal menu_requested
 signal scrap_changed(value: int)
 signal loot_gained(part_name: String)
+signal health_changed(hp: float, max_hp: float)
+signal damaged(amount: float)
+signal died
 
 @export var speed := 5.0
 @export var dash_speed := 12.0
 @export var mouse_sens := 0.0022
 @export var pad_sens := 2.6
+@export var max_hp := 100.0
 
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var flashlight: SpotLight3D = $Head/Camera3D/Flashlight
@@ -19,25 +23,30 @@ var equipped: Dictionary = {}
 var scrap: int = 0
 var catalog: Array[WeaponPartDef] = []
 var controls_locked: bool = false
+var hp: float = 100.0
+var dead: bool = false
 var _pitch := 0.0
 var _kick := 0.0
 var _dash_time := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	hp = max_hp
 	_load_catalog()
+	weapon.player_body = self
 	equipped = {
 		WeaponPartDef.Slot.BARREL: _part("barrel_rifle.tres"),
 		WeaponPartDef.Slot.FRAME: _part("frame_bear.tres"),
 		WeaponPartDef.Slot.GRIP: _part("grip_semi.tres"),
-		WeaponPartDef.Slot.MAG: _part("mag_amber.tres"),
+		WeaponPartDef.Slot.MAG: _part("mag_standard.tres"),
 	}
 	inventory = [
-		_part("mag_cyan.tres"), _part("mag_green.tres"),
+		_part("mag_drum.tres"), _part("mag_plasma.tres"),
 		_part("barrel_shotgun.tres"), _part("grip_auto.tres"),
 		_part("stock_wood.tres"), _part("sight_iron.tres"),
 	]
 	weapon.equip(equipped)
+	health_changed.emit(hp, max_hp)
 
 func _part(file: String) -> WeaponPartDef:
 	return load("res://balance/parts/" + file) as WeaponPartDef
@@ -52,12 +61,35 @@ func _load_catalog() -> void:
 			if p != null:
 				catalog.append(p)
 
-func grant_loot() -> void:
-	if catalog.is_empty():
+func is_alive() -> bool:
+	return not dead
+
+func take_damage(amount: float) -> void:
+	if dead:
 		return
-	var p := catalog[randi() % catalog.size()]
-	inventory.append(p)
-	loot_gained.emit(p.part_name)
+	hp = maxf(0.0, hp - amount)
+	damaged.emit(amount)
+	health_changed.emit(hp, max_hp)
+	if hp <= 0.0:
+		dead = true
+		controls_locked = true
+		died.emit()
+
+func heal(amount: float) -> void:
+	if dead:
+		return
+	hp = minf(max_hp, hp + amount)
+	health_changed.emit(hp, max_hp)
+
+func add_scrap(value: int) -> void:
+	scrap += value
+	scrap_changed.emit(scrap)
+
+func add_part(part: WeaponPartDef) -> void:
+	if part == null:
+		return
+	inventory.append(part)
+	loot_gained.emit(part.part_name)
 
 func equip_part(part: WeaponPartDef) -> void:
 	if not inventory.has(part):
@@ -89,7 +121,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_kick = lerpf(_kick, 0.0, 12.0 * delta)
 	camera.rotation.x = _pitch + _kick
-	if controls_locked:
+	# Движение работает всегда, кроме смерти
+	if dead:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
