@@ -10,15 +10,13 @@
 [ext_resource type="Resource" uid="uid://577sfhl2dxsq" path="res://balance/enemies/screamer.tres" id="5_mlv6i"]
 [ext_resource type="Script" uid="uid://roh5mqrvsq1v" path="res://src/ui/weapon_panel.gd" id="7_kf8lf"]
 [ext_resource type="PackedScene" uid="uid://bubrjxgtpqbw7" path="res://src/world/arena.tscn" id="7_tb146"]
-[ext_resource type="Script" uid="uid://b6yv185bwalcv" path="res://src/world/arena.gd" id="8_kqbth"]
-[ext_resource type="Script" uid="uid://dvvdtfilwqm0x" path="res://src/player/player.gd" id="10_srxbw"]
-[ext_resource type="Script" path="res://src/world/floor_director.gd" id="11_floors"]
-[ext_resource type="Script" path="res://src/core/telemetry.gd" id="12_telem"]
+[ext_resource type="Script" uid="uid://3xny0nburost" path="res://src/world/floor_director.gd" id="11_floors"]
+[ext_resource type="Script" uid="uid://cxhri2dtbr7vh" path="res://src/core/telemetry.gd" id="12_telem"]
 [ext_resource type="Script" uid="uid://cixrpmbwhbb2g" path="res://src/world/room_template.gd" id="13_rtempl"]
-[ext_resource type="Resource" path="res://balance/rooms/arena_basic.tres" id="14_room1"]
-[ext_resource type="Resource" path="res://balance/rooms/corridor_narrow.tres" id="15_room2"]
-[ext_resource type="Resource" path="res://balance/rooms/elite_chamber.tres" id="16_room3"]
-[ext_resource type="Resource" path="res://balance/rooms/service_hall.tres" id="17_room4"]
+[ext_resource type="Resource" uid="uid://dlqi441eicvly" path="res://balance/rooms/arena_basic.tres" id="14_room1"]
+[ext_resource type="Resource" uid="uid://wqfg03v4j18k" path="res://balance/rooms/corridor_narrow.tres" id="15_room2"]
+[ext_resource type="Resource" uid="uid://cyyg4uosuhnai" path="res://balance/rooms/elite_chamber.tres" id="16_room3"]
+[ext_resource type="Resource" uid="uid://cyj1eiyjkasy8" path="res://balance/rooms/service_hall.tres" id="17_room4"]
 [ext_resource type="Resource" path="res://balance/enemies/hooker_elite.tres" id="18_elite"]
 
 [sub_resource type="Environment" id="Environment_kqbth"]
@@ -41,6 +39,28 @@ shader_parameter/grain_amount = 0.05
 [node name="Main" type="Node" unique_id=576821898]
 process_mode = 3
 script = ExtResource("1_kqbth")
+slot = null
+part_name = null
+tier = null
+scrap_value = null
+damage_base = null
+rof_base = null
+barrel_mult = null
+barrel_kind = null
+pellets = null
+spread_deg = null
+range_m = null
+fire_mode = null
+color = null
+mag_size = null
+reload_s = null
+reload_kind = null
+overheat_cooldown = null
+perfect_window = null
+stability = null
+accuracy = null
+viewmodel = null
+affixes = null
 
 [node name="Sfx" type="Node" parent="." unique_id=1976018142]
 process_mode = 3
@@ -53,11 +73,11 @@ crawler_def = ExtResource("4_d3u4l")
 screamer_def = ExtResource("5_mlv6i")
 elite_def = ExtResource("18_elite")
 
-[node name="FloorDirector" type="Node" parent="."]
+[node name="FloorDirector" type="Node" parent="." unique_id=422115797]
 script = ExtResource("11_floors")
 templates = Array[ExtResource("13_rtempl")]([ExtResource("14_room1"), ExtResource("15_room2"), ExtResource("16_room3"), ExtResource("17_room4")])
 
-[node name="Telemetry" type="Node" parent="."]
+[node name="Telemetry" type="Node" parent="." unique_id=286950555]
 script = ExtResource("12_telem")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1043801957]
@@ -70,6 +90,8 @@ stretch_shrink = 2
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1741747310]
 own_world_3d = true
+handle_input_locally = false
+size = Vector2i(640, 400)
 render_target_update_mode = 4
 
 [node name="World" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=57572806]
@@ -81,14 +103,10 @@ script = ExtResource("3_mgm53")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World" unique_id=1197102933]
 environment = SubResource("Environment_kqbth")
 
-[node name="Arena" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=1795761524 instance=ExtResource("7_tb146")]
-script = ExtResource("8_kqbth")
+[node name="Arena" parent="SubViewportContainer/SubViewport/World" unique_id=1795761524 instance=ExtResource("7_tb146")]
 
-[node name="Player" type="CharacterBody3D" parent="SubViewportContainer/SubViewport/World" unique_id=940149180 instance=ExtResource("3_rlaii")]
+[node name="Player" parent="SubViewportContainer/SubViewport/World" unique_id=940149180 instance=ExtResource("3_rlaii")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
-collision_layer = 8
-collision_mask = 3
-script = ExtResource("10_srxbw")
 
 [node name="PostFX" type="CanvasLayer" parent="SubViewportContainer/SubViewport" unique_id=616267878]
 
@@ -158,7 +176,7 @@ offset_bottom = -46.0
 theme_override_font_sizes/font_size = 12
 text = "M2.3.0"
 
-[node name="FloorLabel" type="Label" parent="HUD"]
+[node name="FloorLabel" type="Label" parent="HUD" unique_id=46758557]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -241,7 +259,7 @@ offset_right = 240.0
 offset_bottom = 138.0
 horizontal_alignment = 1
 
-[node name="DoorLabel" type="Label" parent="HUD"]
+[node name="DoorLabel" type="Label" parent="HUD" unique_id=609755069]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -310,6 +328,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Bg" type="ColorRect" parent="HUD/DeathScreen" unique_id=1514293700]
 layout_mode = 0

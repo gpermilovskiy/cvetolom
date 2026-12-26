@@ -92,6 +92,8 @@ func _ready() -> void:
 	arena.nav_ready.connect(_start_run, CONNECT_ONE_SHOT)
 	mute_btn.pressed.connect(_toggle_mute)
 	death_button.pressed.connect(_restart)
+	player.weapon.continuous_beam_changed.connect(fx.set_beam)
+	player.weapon.reload_window.connect(_on_reload_window)
 	_update_mute_label()
 	_on_scrap(player.scrap)
 	_on_weapon(player.weapon.stats)
@@ -359,6 +361,8 @@ func _on_alternate_tint(enabled: bool) -> void:
 	env.ambient_light_color = BACK_AMBIENT if enabled else SHELL_AMBIENT
 
 func _on_reload_progress(t: float, total: float, kind: int) -> void:
+	if total <= 0.0 and _reload_highlight != null:
+		_reload_highlight.visible = false
 	if total <= 0.0:
 		reload_label.text = ""
 		reload_bar.visible = false
@@ -410,3 +414,22 @@ func _toggle_menu() -> void:
 		panel.visible = false
 		Engine.time_scale = 1.0
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		
+var _reload_highlight: ColorRect = null
+
+func _on_reload_window(center: float, width: float) -> void:
+	if _reload_highlight == null:
+		_reload_highlight = ColorRect.new()
+		_reload_highlight.name = "ReloadHighlight"
+		_reload_highlight.color = Color("009e73")
+		_reload_highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		reload_bar.add_child(_reload_highlight)
+	_reload_highlight.visible = true
+	_reload_highlight.anchor_left = center - width * 0.5
+	_reload_highlight.anchor_right = center + width * 0.5
+	_reload_highlight.anchor_top = 0.0
+	_reload_highlight.anchor_bottom = 1.0
+	_reload_highlight.offset_left = 0
+	_reload_highlight.offset_right = 0
+	_reload_highlight.offset_top = 0
+	_reload_highlight.offset_bottom = 0

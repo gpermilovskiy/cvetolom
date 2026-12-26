@@ -1,95 +1,51 @@
 class_name ShotFx
 extends Node3D
-## VFX выстрела на пуле: трейсеры и искры создаются один раз и переиспользуются.
-## Никаких аллокаций мешей/материалов в кадре выстрела (перф-цель Deck).
-
-const TRACER_POOL := 32
-const SPARK_POOL := 16
-const TRACER_LIFE := 0.08
-
+## Пулинг трассеров/искр + один персистентный луч для плазмы.
+const TRACER_POOL := 24
+const SPARK_POOL := 64
 var _tracers: Array[MeshInstance3D] = []
-var _tracer_tw: Array[Tween] = []
-var _tracer_idx: int = 0
 var _sparks: Array[CPUParticles3D] = []
-var _spark_idx: int = 0
-var _mat_hit: StandardMaterial3D
-var _mat_crit: StandardMaterial3D
+var _t_idx: int = 0
+var _s_idx: int = 0
+var _beam: MeshInstance3D = null
 
 func _ready() -> void:
-	_mat_hit = _make_mat(Color(1.0, 0.6, 0.25))
-	_mat_crit = _make_mat(Color(1.0, 0.85, 0.5))
-	var box := BoxMesh.new()
-	box.size = Vector3(0.02, 0.02, 1.0)
 	for i in TRACER_POOL:
 		var mi := MeshInstance3D.new()
-		mi.name = "Tracer%d" % i
-		mi.mesh = box
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.02, 0.02, 1.0)
+		mi.mesh = bm
 		mi.visible = false
+		mi.material_override = _unshaded(Color("ffd9a0"))
 		add_child(mi)
 		_tracers.append(mi)
-	_tracer_tw.resize(TRACER_POOL)
-	var spark_mesh := SphereMesh.new()
-	spark_mesh.radius = 0.02
-	spark_mesh.height = 0.04
-	var spark_mat := StandardMaterial3D.new()
-	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	spark_mat.albedo_color = Color.WHITE
-	spark_mesh.surface_set_material(0, spark_mat)
 	for i in SPARK_POOL:
 		var p := CPUParticles3D.new()
-		p.name = "Sparks%d" % i
-		p.mesh = spark_mesh
 		p.emitting = false
 		p.one_shot = true
-		p.lifetime = 0.3
+		p.amount = 6
+		p.lifetime = 0.25
 		p.explosiveness = 1.0
-		p.spread = 180.0
+		p.spread = 60.0
 		p.initial_velocity_min = 2.0
 		p.initial_velocity_max = 5.0
-		p.gravity = Vector3(0, -6, 0)
-		p.scale_amount_min = 0.02
-		p.scale_amount_max = 0.05
+		p.mesh = SphereMesh.new()
+		(p.mesh as SphereMesh).radius = 0.02
+		(p.mesh as SphereMesh).height = 0.04
 		add_child(p)
 		_sparks.append(p)
+	_beam = MeshInstance3D.new()
+	_beam.name = "Beam"
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.03
+	cm.bottom_radius = 0.03
+	cm.height = 1.0
+	_beam.mesh = cm
+	_beam.material_override = _unshaded(Color("7a4fd0"))
+	_beam.visible = false
+	add_child(_beam)
 
-func spawn(from: Vector3, point: Vector3, crit: bool, pellets: int) -> void:
-	_tracer(from, point, crit)
-	_emit_sparks(point, crit, pellets)
-
-## Трейсер начинает в точке muzzle оружия, конец остаётся camera-ray impact/aim point.
-
-func _tracer(from: Vector3, to: Vector3, crit: bool) -> void:
-	var dist := from.distance_to(to)
-	if dist < 0.05:
-		return
-	var i := _tracer_idx % _tracers.size()
-	_tracer_idx += 1
-	var mi := _tracers[i]
-	var prev := _tracer_tw[i]
-	if prev != null and prev.is_valid():
-		prev.kill()
-	mi.material_override = _mat_crit if crit else _mat_hit
-	mi.transparency = 0.0
-	mi.visible = true
-	mi.global_position = (from + to) * 0.5
-	var dir := (to - from).normalized()
-	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.FORWARD
-	mi.look_at(to, up)
-	mi.scale = Vector3(1.0, 1.0, dist)
-	var tw := create_tween()
-	tw.tween_property(mi, "transparency", 1.0, TRACER_LIFE)
-	tw.tween_callback(func() -> void: mi.visible = false)
-	_tracer_tw[i] = tw
-
-func _emit_sparks(point: Vector3, crit: bool, pellets: int) -> void:
-	var p := _sparks[_spark_idx % _sparks.size()]
-	_spark_idx += 1
-	p.amount = 8 + pellets * 2
-	p.color = Color(1.0, 0.9, 0.55) if crit else Color(0.85, 0.4, 0.2)
-	p.global_position = point
-	p.restart()
-
-func _make_mat(c: Color) -> StandardMaterial3D:
+func _unshaded(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = c
@@ -97,3 +53,32 @@ func _make_mat(c: Color) -> StandardMaterial3D:
 	m.emission = c
 	m.emission_energy_multiplier = 2.0
 	return m
+
+func spawn(from: Vector3, point: Vector3, crit: bool, pellets: int) -> void:
+	var t := _tracers[_t_idx % _tracers.size()]
+	_t_idx += 1
+	t.visible = true
+	t.global_position = (from + point) * 0.5
+	t.look_at(point, Vector3.UP)
+	t.scale = Vector3(1, 1, from.distance_to(point))
+	var tw := create_tween()
+	tw.tween_property(t, "visible", false, 0.06)
+	var s := _sparks[_s_idx % _sparks.size()]
+	_s_idx += 1
+	s.global_position = point
+	s.emitting = true
+
+func set_beam(active: bool, from: Vector3, to: Vector3, crit: bool) -> void:
+	if _beam == null:
+		return
+	_beam.visible = active
+	if not active:
+		return
+	var dist := from.distance_to(to)
+	_beam.global_position = (from + to) * 0.5
+	_beam.look_at(to, Vector3.UP)
+	_beam.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+	_beam.scale = Vector3(1, dist, 1)
+	var m := _beam.material_override as StandardMaterial3D
+	m.albedo_color = Color("e69f00") if crit else Color("7a4fd0")
+	m.emission = m.albedo_color

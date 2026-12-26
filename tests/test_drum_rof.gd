@@ -1,26 +1,22 @@
-extends Node
-
-func test_drum_forces_semi():
-    var weapon = preload("res://src/core/weapon.gd").new()
-    weapon.fire_mode = FireMode.SEMI
-    weapon.reload_kind = ReloadKind.SINGLE
-    weapon.stats = preload("res://balance/weapons.csv").get("stats")
-    weapon.player_body = preload("res://src/player/player.gd").new()
-
-    weapon.fire()
-    # Добавьте проверки на корректность работы
-
-func test_drum_rof_standing_vs_moving():
-    var weapon = preload("res://src/core/weapon.gd").new()
-    weapon.fire_mode = FireMode.SEMI
-    weapon.reload_kind = ReloadKind.SINGLE
-    weapon.stats = preload("res://balance/weapons.csv").get("stats")
-    weapon.player_body = preload("res://src/player/player.gd").new()
-
-    weapon.player_body.speed = 0
-    weapon.fire()
-    # Добавьте проверки на корректность работы
-
-    weapon.player_body.speed = 100
-    weapon.fire()
-    # Добавьте проверки на корректность работы
+extends GutTest
+func test_drum_semi_no_delay_between_clicks() -> void:
+	var s := WeaponAssembler.assemble(_parts(WeaponPartDef.ReloadKind.SINGLE, WeaponPartDef.FireMode.SEMI))
+	assert_almost_eq(HitscanWeapon._fire_cooldown(s), 0.0, 0.001)
+func test_drum_auto_fast_but_finite() -> void:
+	var s := WeaponAssembler.assemble(_parts(WeaponPartDef.ReloadKind.SINGLE, WeaponPartDef.FireMode.AUTO))
+	assert_eq(s.fire_mode, WeaponPartDef.FireMode.AUTO)
+	assert_almost_eq(HitscanWeapon._fire_cooldown(s), 60.0 / s.rof, 0.001)
+func test_standard_semi_uses_rof_interval() -> void:
+	var s := WeaponAssembler.assemble(_parts(WeaponPartDef.ReloadKind.SWAP, WeaponPartDef.FireMode.SEMI))
+	assert_almost_eq(HitscanWeapon._fire_cooldown(s), 60.0 / s.rof, 0.001)
+func _parts(kind: WeaponPartDef.ReloadKind, mode: WeaponPartDef.FireMode) -> Dictionary:
+	var mag := load("res://balance/parts/mag_standard.tres").duplicate() as WeaponPartDef
+	mag.reload_kind = kind
+	var grip := load("res://balance/parts/grip_semi.tres").duplicate() as WeaponPartDef
+	grip.fire_mode = mode
+	return {
+		WeaponPartDef.Slot.BARREL: load("res://balance/parts/barrel_rifle.tres"),
+		WeaponPartDef.Slot.FRAME: load("res://balance/parts/frame_bear.tres"),
+		WeaponPartDef.Slot.GRIP: grip,
+		WeaponPartDef.Slot.MAG: mag,
+	}

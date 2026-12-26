@@ -66,5 +66,5 @@ func test_enemy_zone_switches_color_on_phase_tick() -> void:
 	e._tick_phase(4.0)
 	assert_eq(zone.color_id, Palette.WeaponColor.GREEN, "после 8.2 с — green")
 	assert_eq(e.color_switches(), 2, "счётчик переключений")
-	assert_eq(zone.shape_radius(), 0.42, "радиус зоны из EnemyDef")
+	assert_almost_eq(zone.shape_radius(), 0.42, 0.001, "радиус зоны из EnemyDef")
 	e.free()

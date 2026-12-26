@@ -24,6 +24,5 @@ enum ReloadKind { SINGLE, SWAP, NONE }
 @export var perfect_window: float = 0.3
 @export var stability: float = 0.0
 @export var accuracy: float = 0.0
-## Вьюмодель в руках игрока (пусто = взять по конвенции вида ствола, см. HitscanWeapon).
 @export var viewmodel: String = ""
 @export var affixes: Array[AffixDef] = []
