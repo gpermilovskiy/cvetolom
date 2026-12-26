@@ -303,20 +303,23 @@ func _spawn_pickup(pos: Vector3) -> void:
 	if scene == null:
 		push_warning("pickup.tscn не найден")
 		return
-	var part := LootTable.pick(player.catalog, floors.floor_index, _loot_rng)
-	if part == null:
-		push_warning("пул лута пуст — деталь не выпала")
+	if player.catalog.is_empty():
 		return
-	var world := get_node_or_null("SubViewportContainer/SubViewport/World") as Node3D
-	if world == null:
-		push_warning("мир не найден — лут не создан")
+	var template: WeaponPartDef = player.catalog[_loot_rng.randi_range(0, player.catalog.size() - 1)]
+	var floor_index := 1
+	var fd := get_node_or_null("FloorDirector") as Node
+	if fd != null and fd.get("floor_index") != null:
+		floor_index = int(fd.get("floor_index"))
+	var part := LootRoller.roll(template, floor_index, _loot_rng)
+	if part == null:
 		return
 	var pickup := scene.instantiate() as Pickup
 	pickup.part = part
-	world.add_child(pickup)
 	pickup.global_position = pos
-	pickup.add_to_group("pickups")
-	telemetry.log_loot(floors.floor_index, floors.current_index(), part.part_name, part.tier)
+	var world := get_node_or_null("SubViewportContainer/SubViewport/World") as Node3D
+	if world != null:
+		world.add_child(pickup)
+		pickup.add_to_group("pickups")
 
 func _on_room_cleared() -> void:
 	player.heal(ROOM_CLEAR_HEAL)

@@ -1,0 +1,12 @@
+stat,direction,growth,spread
+damage_base,good,0.25,0.15
+rof_base,good,0.25,0.15
+barrel_mult,good,0.25,0.15
+mag_size,good,0.25,0.15
+stability,good,0.25,0.15
+accuracy,good,0.25,0.15
+range_m,good,0.10,0.05
+perfect_window,good,0.10,0.05
+spread_deg,bad,0.25,0.15
+reload_s,bad,0.25,0.15
+overheat_cooldown,bad,0.25,0.15

@@ -102,6 +102,7 @@ func refresh(scrap: int) -> void:
 		if cur != null:
 			var eq := Label.new()
 			eq.text = "Надето: " + cur.part_name
+			eq.add_theme_color_override("font_color", Palette.tier_color(cur.tier))
 			eq.mouse_filter = Control.MOUSE_FILTER_STOP
 			eq.mouse_entered.connect(func() -> void: _show_tooltip(cur))
 			eq.mouse_exited.connect(func() -> void: _hide_tooltip())
@@ -112,6 +113,7 @@ func refresh(scrap: int) -> void:
 			var row := HBoxContainer.new()
 			var b := Button.new()
 			b.text = "%s [т%d]" % [p.part_name, p.tier]
+			b.add_theme_color_override("font_color", Palette.tier_color(p.tier))
 			b.pressed.connect(func() -> void: equip_requested.emit(p))
 			b.mouse_entered.connect(func() -> void: _show_tooltip(p))
 			b.mouse_exited.connect(func() -> void: _hide_tooltip())
@@ -173,8 +175,7 @@ func _part_description(part: WeaponPartDef) -> String:
 				WeaponPartDef.BarrelKind.RIFLE: return "Нарезной ствол: баланс урона, темпа и дальности"
 				WeaponPartDef.BarrelKind.LONG: return "Длинный ствол: высокий урон и дальность, медленный"
 		WeaponPartDef.Slot.FRAME:
-			var color_name := "AMBER" if part.color == Palette.WeaponColor.AMBER else ("CYAN" if part.color == Palette.WeaponColor.CYAN else "GREEN")
-			return "Рама: базовый урон и скорострельность. Цвет выстрела: %s" % color_name
+			return "Рама: базовый урон и скорострельность. Цвет выстрела: %s" % _color_name(part.color)
 		WeaponPartDef.Slot.GRIP:
 			match part.fire_mode:
 				WeaponPartDef.FireMode.SEMI: return "Рукоять: одиночный огонь (семи)"
@@ -196,3 +197,11 @@ static func slot_name(slot: int) -> String:
 		WeaponPartDef.Slot.STOCK: return "Приклад"
 		WeaponPartDef.Slot.SIGHT: return "Прицел"
 	return "Слот"
+	
+	
+static func _color_name(c: int) -> String:
+	match c:
+		Palette.WeaponColor.AMBER: return "AMBER ▲"
+		Palette.WeaponColor.CYAN: return "CYAN ●"
+		Palette.WeaponColor.GREEN: return "GREEN ■"
+	return "— (бесцветное, крит невозможен)"

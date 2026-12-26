@@ -1,0 +1,6 @@
+stat,value,label_ru
+DAMAGE_PCT,0.15,+15% урона
+ROF_PCT,0.10,+10% темпа
+RELOAD_PCT,-0.20,-20% перезарядки
+CRIT_PCT,0.25,+25% крит
+MAG_ADD,2,+2 к магазину

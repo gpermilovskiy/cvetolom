@@ -16,7 +16,7 @@ enum ReloadKind { SINGLE, SWAP, NONE }
 @export var spread_deg: float = 0.0
 @export var range_m: float = 40.0
 @export var fire_mode: FireMode = FireMode.SEMI
-@export var color: Palette.WeaponColor = Palette.WeaponColor.AMBER
+@export var color: Palette.WeaponColor = Palette.WeaponColor.COLORLESS
 @export var mag_size: int = 0
 @export var reload_s: float = 0.0
 @export var reload_kind: ReloadKind = ReloadKind.SWAP

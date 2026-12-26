@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_d3b54"]
 [ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_x7xl8"]
 
-[sub_resource type="Resource" id="Resource_jch5c"]
+[sub_resource type="Resource" id="Resource_d3b54"]
 script = ExtResource("1_d3b54")
 stat = 1
 value = 0.1
@@ -16,5 +16,4 @@ tier = 1
 scrap_value = 15
 damage_base = 22.0
 rof_base = 420.0
-color = 1
-affixes = Array[ExtResource("1_d3b54")]([SubResource("Resource_jch5c")])
+affixes = Array[ExtResource("1_d3b54")]([SubResource("Resource_d3b54")])

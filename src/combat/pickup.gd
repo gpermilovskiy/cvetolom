@@ -21,7 +21,7 @@ func _ready() -> void:
 func _apply_color() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var color: Color = Palette.GAME_COLORS[part.color]
+	var color: Color = Palette.tier_color(part.tier)
 	mat.albedo_color = color
 	mat.emission_enabled = true
 	mat.emission = color

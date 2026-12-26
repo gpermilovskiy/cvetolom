@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dxlylpr1q2u8m" path="res://src/core/affix_def.gd" id="1_kin8i"]
 [ext_resource type="Script" uid="uid://c6h4051na847" path="res://src/core/weapon_part_def.gd" id="2_m04h2"]
 
-[sub_resource type="Resource" id="Resource_jebew"]
+[sub_resource type="Resource" id="Resource_yrkrs"]
 script = ExtResource("1_kin8i")
 value = 0.15
 label_ru = "+15% урона"
@@ -15,4 +15,4 @@ part_name = "Мушка"
 tier = 1
 scrap_value = 6
 accuracy = 0.6
-affixes = Array[ExtResource("1_kin8i")]([SubResource("Resource_jebew")])
+affixes = Array[ExtResource("1_kin8i")]([SubResource("Resource_yrkrs")])

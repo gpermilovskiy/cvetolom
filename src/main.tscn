@@ -39,28 +39,6 @@ shader_parameter/grain_amount = 0.05
 [node name="Main" type="Node" unique_id=576821898]
 process_mode = 3
 script = ExtResource("1_kqbth")
-slot = null
-part_name = null
-tier = null
-scrap_value = null
-damage_base = null
-rof_base = null
-barrel_mult = null
-barrel_kind = null
-pellets = null
-spread_deg = null
-range_m = null
-fire_mode = null
-color = null
-mag_size = null
-reload_s = null
-reload_kind = null
-overheat_cooldown = null
-perfect_window = null
-stability = null
-accuracy = null
-viewmodel = null
-affixes = null
 
 [node name="Sfx" type="Node" parent="." unique_id=1976018142]
 process_mode = 3

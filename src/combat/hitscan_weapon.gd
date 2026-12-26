@@ -314,7 +314,7 @@ func _fire_raycast(base_damage: float, continuous: bool) -> void:
 		if host == null:
 			continue
 		var zone := collider as WeakZone
-		var color_match := zone != null and zone.color_id == stats.color
+		var color_match := zone != null and stats.color != Palette.WeaponColor.COLORLESS and zone.color_id == stats.color
 		var dmg := CombatMath.damage(base_damage, zone != null, color_match, stats.crit_mult)
 		var group := _group_for(groups, host)
 		if group == null:

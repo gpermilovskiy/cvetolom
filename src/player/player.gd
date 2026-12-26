@@ -40,11 +40,7 @@ func _ready() -> void:
 		WeaponPartDef.Slot.GRIP: _part("grip_semi.tres"),
 		WeaponPartDef.Slot.MAG: _part("mag_standard.tres"),
 	}
-	inventory = [
-		_part("mag_drum.tres"), _part("mag_plasma.tres"),
-		_part("barrel_shotgun.tres"), _part("grip_auto.tres"),
-		_part("stock_wood.tres"), _part("sight_iron.tres"),
-	]
+	inventory = []
 	weapon.equip(equipped)
 	health_changed.emit(hp, max_hp)
 
