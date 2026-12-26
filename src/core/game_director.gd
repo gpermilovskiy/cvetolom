@@ -151,14 +151,16 @@ func _update_pickup_prompt() -> void:
 	var best_dist: float = Pickup.PICKUP_RADIUS
 	for child in get_tree().get_nodes_in_group("pickups"):
 		var p := child as Pickup
-		if p == null or p.part == null:
-			continue
+		if p == null or p.part == null: continue
 		var d := p.global_position.distance_to(player.global_position)
 		if d < best_dist:
 			best_dist = d
 			_nearest_pickup = p
+
 	if _nearest_pickup != null and not player.dead and not _menu_open:
-		pickup_prompt.text = "E — %s" % _nearest_pickup.part.part_name
+		pickup_prompt.text = "E — подобрать\n" + TooltipFormatter.format_part(
+			_nearest_pickup.part, false
+		)
 		pickup_prompt.visible = true
 	else:
 		pickup_prompt.visible = false

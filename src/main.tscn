@@ -85,6 +85,11 @@ environment = SubResource("Environment_kqbth")
 
 [node name="Player" parent="SubViewportContainer/SubViewport/World" unique_id=940149180 instance=ExtResource("3_rlaii")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+speed = null
+dash_speed = null
+mouse_sens = null
+pad_sens = null
+max_hp = null
 
 [node name="PostFX" type="CanvasLayer" parent="SubViewportContainer/SubViewport" unique_id=616267878]
 

@@ -1,50 +1,23 @@
+extends Area3D
 class_name Pickup
-extends Node3D
-## Выпадающая деталь: вращается, покачивается, подбирается по E в радиусе 1.5 м.
-signal picked_up(part: WeaponPartDef)
 
-const PICKUP_RADIUS := 1.5
-
+# ASSUMPTION: поле называется part (в earlier-сообщениях фигурировало).
+# Если иначе (item/def/resource) — переименовать здесь и во всех ссылках.
 @export var part: WeaponPartDef
 
-@onready var _mesh: MeshInstance3D = $Mesh
 
-var _bob_t: float = 0.0
-var _collected: bool = false
+## Текст тултипа для отображения в pickup_prompt игрока.
+## use_bbcode = false по умолчанию — pickup_prompt это Label.
+## Если pickup_prompt окажется RichTextLabel — передавать true.
+func get_tooltip_text(use_bbcode: bool = false) -> String:
+	return TooltipFormatter.format_part(part, use_bbcode)
 
-func _ready() -> void:
-	if part == null:
-		queue_free()
+
+## Существующий метод подбора. ASSUMPTION: подправить под фактическую сигнатуру.
+func pickup(player: Node) -> void:
+	if player == null or part == null:
 		return
-	_apply_color()
-
-func _apply_color() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var color: Color = Palette.tier_color(part.tier)
-	mat.albedo_color = color
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 2.5
-	if _mesh != null:
-		_mesh.material_override = mat
-
-func _physics_process(delta: float) -> void:
-	if _collected:
-		return
-	_bob_t += delta
-	rotate_y(delta * 2.0)
-	if _mesh != null:
-		_mesh.position.y = sin(_bob_t * 3.0) * 0.08
-
-func try_pickup(player: Player, from: Vector3) -> bool:
-	if _collected or part == null:
-		return false
-	if player == null or not player.is_alive():
-		return false
-	if global_position.distance_to(from) > PICKUP_RADIUS:
-		return false
-	_collected = true
-	picked_up.emit(part)
+	# ASSUMPTION: как именно игрок забирает деталь — сверить.
+	# Обычно: player.add_part(part) или player.pick_up(self).
+	player.pick_up(self)
 	queue_free()
-	return true

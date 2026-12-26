@@ -32,8 +32,6 @@ spot_angle = 35.0
 
 [node name="Weapon" type="Node3D" parent="Head/Camera3D" unique_id=47337218]
 script = ExtResource("2_mf2ua")
-viewmodel_offset = Vector3(0.24, -0.20, -0.42)
-viewmodel_rotation_deg = Vector3(0.0, 0.0, 0.0)
 
 [node name="RayCast3D" type="RayCast3D" parent="Head/Camera3D/Weapon" unique_id=566453525]
 target_position = Vector3(0, 0, -60)
